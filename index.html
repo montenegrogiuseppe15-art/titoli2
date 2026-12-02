@@ -3,35 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mondadori</title>
+<title>Portafoglio</title>
 <style>
- body{font-family:system-ui;margin:0;padding:16px;background:#0f172a;color:#f1f5f9}
- .card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
- .verdetto{font-size:48px;font-weight:800;text-align:center}
- .COMPRA{color:#22c55e}.TIENI{color:#eab308}.VENDI{color:#ef4444}
- .riga{display:flex;justify-content:space-between;padding:6px 0}
- small{color:#94a3b8}
+  body{font-family:system-ui,-apple-system,sans-serif;margin:0 auto;padding:16px;background:#0f172a;color:#f1f5f9;max-width:640px}
+  h1{font-size:20px;margin:4px 0 12px}
+  .card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+  .riga{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+  .riga span:first-child{color:#94a3b8}
+  small,.tenue{color:#94a3b8}
+  .grande{font-size:32px;font-weight:800}
+  .testa{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .nome{font-size:18px;font-weight:700}
+  .badge{font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;color:#0f172a}
+  .COMPRA{background:#22c55e}.TIENI{background:#eab308}.VENDI{background:#ef4444}
+  .su{color:#22c55e}.giu{color:#ef4444}
+  .conteggi{display:flex;gap:8px;margin-top:10px}
+  .conteggi div{flex:1;text-align:center;border-radius:12px;padding:8px 0;font-weight:700;color:#0f172a}
+  details{margin-top:8px}
+  summary{color:#94a3b8;cursor:pointer}
+  details div{padding:3px 0;font-size:14px}
+  hr{border:0;border-top:1px solid #334155;margin:8px 0}
 </style>
 </head>
 <body>
-<div class="card"><small>Mondadori MOND.MI</small>
- <div id="v" class="verdetto">...</div>
- <div id="p" style="text-align:center"></div></div>
-<div class="card" id="pos"></div>
-<div class="card" id="ind"></div>
-<div class="card" id="div"></div>
-<div class="card" id="mot"></div>
+<h1>Il mio portafoglio</h1>
+<div id="riepilogo" class="card">Caricamento...</div>
+<div id="titoli"></div>
 <small id="agg"></small>
+<p><small>Segnali tecnici a scopo informativo, non sono una consulenza finanziaria.</small></p>
 <script>
-fetch('dati.json').then(r=>r.json()).then(d=>{
- const r=(a,b)=>`<div class="riga"><span>${a}</span><b>${b}</b></div>`;
- v.textContent=d.verdetto; v.className='verdetto '+d.verdetto;
- p.textContent=d.prezzo+' € ('+d.variazione+'%)';
- pos.innerHTML=r('Valore',d.valore+' €')+r('Guadagno',d.guadagno+' € ('+d.guadagno_pct+'%)');
- ind.innerHTML=r('Media 50',d.ma50)+r('Media 200',d.ma200)+r('RSI',d.rsi);
- document.getElementById('div').innerHTML=r('Rendimento',d.rend_div+'%')+r('Dividendo annuo lordo',d.dividendo_anno+' €')+r('Prossimo stacco','maggio 2027 (da confermare)');
- mot.innerHTML=d.motivi.map(m=>'<div>'+m+'</div>').join('');
- agg.textContent='Aggiornato: '+d.aggiornato;
+const eur = n => n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+const pct = n => (n>0?'+':'') + n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%';
+const segno = n => (n>0?'+':'') + eur(n);
+const cls = n => n>=0 ? 'su' : 'giu';
+const riga = (a,b) => `<div class="riga"><span>${a}</span><b>${b}</b></div>`;
+
+fetch('dati.json?t=' + Date.now()).then(r => r.json()).then(d => {
+  const t = d.totale;
+  document.getElementById('riepilogo').innerHTML =
+    `<small>Valore totale</small>
+     <div class="grande">${eur(t.valore)}</div>
+     <div class="${cls(t.guadagno)}"><b>${segno(t.guadagno)} (${pct(t.guadagno_pct)})</b></div>
+     <hr>` +
+    riga('Investito', eur(t.carico)) +
+    riga('Dividendi annui stimati (lordi)', eur(t.dividendo_annuo)) +
+    `<div class="conteggi">
+       <div class="COMPRA">${t.n_compra}<br><small style="color:#0f172a">compra</small></div>
+       <div class="TIENI">${t.n_tieni}<br><small style="color:#0f172a">tieni</small></div>
+       <div class="VENDI">${t.n_vendi}<br><small style="color:#0f172a">vendi</small></div>
+     </div>` +
+    (t.n_errori ? `<p class="giu">${t.n_errori} titolo/i non aggiornato/i</p>` : '');
+
+  document.getElementById('titoli').innerHTML = d.titoli.map(x => {
+    if (x.errore) {
+      return `<div class="card"><div class="nome">${x.nome}</div>
+              <div class="giu">Dati non disponibili: ${x.errore}</div></div>`;
+    }
+    const div = x.dividendo_annuo > 0
+      ? riga('Dividendi / anno', eur(x.dividendo_annuo) + ' (' + x.rend_div.toLocaleString('it-IT') + '%)') +
+        (x.ultimo_stacco ? riga('Ultimo stacco', x.ultimo_stacco) : '')
+      : riga('Dividendi', 'nessuno');
+    return `<div class="card">
+      <div class="testa">
+        <div><div class="nome">${x.nome}</div><small>${x.ticker} · ${x.quantita} azioni</small></div>
+        <div class="badge ${x.verdetto}">${x.verdetto}</div>
+      </div>` +
+      riga('Prezzo', eur(x.prezzo) + ' <span class="' + cls(x.variazione) + '">(' + pct(x.variazione) + ')</span>') +
+      riga('Valore', eur(x.valore)) +
+      riga('Guadagno', '<span class="' + cls(x.guadagno) + '">' + segno(x.guadagno) + ' (' + pct(x.guadagno_pct) + ')</span>') +
+      div +
+      `<details><summary>Perché questo segnale</summary>` +
+      x.motivi.map(m => '<div>' + m + '</div>').join('') +
+      `</details></div>`;
+  }).join('');
+
+  document.getElementById('agg').textContent = 'Aggiornato: ' + d.aggiornato;
+}).catch(() => {
+  document.getElementById('riepilogo').textContent = 'Dati non disponibili. Riprova tra poco.';
 });
 </script>
 </body>
