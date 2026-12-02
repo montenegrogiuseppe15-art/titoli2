@@ -2,7 +2,7 @@ import yfinance as yf
 import json
 from datetime import datetime
 
-TICKER = "MOND.MI"
+TICKER = "MN.MI"
 QUANTITA = 40
 PREZZO_CARICO = 2.135
 DIVIDENDO_ANNUO = 0.154
