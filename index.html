@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mondadori</title>
+<style>
+ body{font-family:system-ui;margin:0;padding:16px;background:#0f172a;color:#f1f5f9}
+ .card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+ .verdetto{font-size:48px;font-weight:800;text-align:center}
+ .COMPRA{color:#22c55e}.TIENI{color:#eab308}.VENDI{color:#ef4444}
+ .riga{display:flex;justify-content:space-between;padding:6px 0}
+ small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card"><small>Mondadori MOND.MI</small>
+ <div id="v" class="verdetto">...</div>
+ <div id="p" style="text-align:center"></div></div>
+<div class="card" id="pos"></div>
+<div class="card" id="ind"></div>
+<div class="card" id="div"></div>
+<div class="card" id="mot"></div>
+<small id="agg"></small>
+<script>
+fetch('dati.json').then(r=>r.json()).then(d=>{
+ const r=(a,b)=>`<div class="riga"><span>${a}</span><b>${b}</b></div>`;
+ v.textContent=d.verdetto; v.className='verdetto '+d.verdetto;
+ p.textContent=d.prezzo+' € ('+d.variazione+'%)';
+ pos.innerHTML=r('Valore',d.valore+' €')+r('Guadagno',d.guadagno+' € ('+d.guadagno_pct+'%)');
+ ind.innerHTML=r('Media 50',d.ma50)+r('Media 200',d.ma200)+r('RSI',d.rsi);
+ document.getElementById('div').innerHTML=r('Rendimento',d.rend_div+'%')+r('Dividendo annuo lordo',d.dividendo_anno+' €')+r('Prossimo stacco','maggio 2027 (da confermare)');
+ mot.innerHTML=d.motivi.map(m=>'<div>'+m+'</div>').join('');
+ agg.textContent='Aggiornato: '+d.aggiornato;
+});
+</script>
+</body>
+</html>
