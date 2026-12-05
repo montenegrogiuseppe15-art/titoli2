@@ -131,9 +131,19 @@ DIV_UNIVERSO = [
     {"nome": "Johnson & Johnson", "ticker": "JNJ", "valuta": "USD", "nota": "Sanita', dividendo in crescita da decenni."},
     {"nome": "Verizon", "ticker": "VZ", "valuta": "USD", "nota": "Telecomunicazioni USA, dividendo alto."},
     {"nome": "AT&T", "ticker": "T", "valuta": "USD", "nota": "Telecomunicazioni USA."},
-    {"nome": "STAG Industrial", "ticker": "STAG", "valuta": "USD", "nota": "Immobili logistici: paga ogni mese, come Realty Income."},
+    {"nome": "STAG Industrial", "ticker": "STAG", "valuta": "USD", "nota": "Immobili logistici: ora paga ogni trimestre."},
     {"nome": "Agree Realty", "ticker": "ADC", "valuta": "USD", "nota": "Immobili commerciali: paga ogni mese."},
     {"nome": "Main Street Capital", "ticker": "MAIN", "valuta": "USD", "nota": "Finanziamento alle piccole imprese: paga ogni mese."},
+]
+
+# ETF a distribuzione mensile, sempre in lista (dal meno al piu' rischioso).
+# I codici Yahoo sono da verificare: se uno non funziona la scheda mostra "dati non disponibili".
+ETF_MENSILI = [
+    {"nome": "Vanguard Eurozone Government Bond", "ticker": "VETY.MI", "valuta": "EUR", "nota": "ETF su titoli di Stato eurozona, distribuzione mensile. Costo 0,07%. Rendimento basso, rischio basso."},
+    {"nome": "Vanguard USD Treasury Bond", "ticker": "VUTY.MI", "valuta": "EUR", "nota": "ETF su titoli di Stato USA, distribuzione mensile. Costo 0,07%. Esposto al cambio euro-dollaro."},
+    {"nome": "Vanguard USD Corporate Bond", "ticker": "VUCP.MI", "valuta": "EUR", "nota": "ETF su obbligazioni di aziende USA, distribuzione mensile. Costo 0,09%. Esposto al cambio."},
+    {"nome": "PIMCO US Dollar Short Maturity", "ticker": "MINT.L", "valuta": "USD", "nota": "ETF su obbligazioni a breve scadenza, distribuzione mensile. Costo 0,35%. In dollari."},
+    {"nome": "iShares USD Emerging Markets Bond EUR Hedged", "ticker": "EMBE.MI", "valuta": "EUR", "nota": "ETF su obbligazioni di Paesi emergenti, coperto dal cambio. Costo 0,50%. Rischio medio."},
 ]
 
 SOGLIA_DIVIDENDO_ALTO = 6.0   # rendimento annuo in % considerato alto
@@ -506,7 +516,7 @@ def riepilogo_dividendi(ok):
 
 def main():
     portafoglio, watchlist_cfg, obiettivo = carica_config()
-    tutti = portafoglio + watchlist_cfg + AI_UNIVERSO + DIV_UNIVERSO
+    tutti = portafoglio + watchlist_cfg + AI_UNIVERSO + DIV_UNIVERSO + ETF_MENSILI
     fx = None
     if any(t.get("valuta") == "USD" for t in tutti):
         try:
@@ -529,6 +539,7 @@ def main():
 
     titoli = esegui(portafoglio, analizza)
     watchlist = esegui(watchlist_cfg, analizza_watch)
+    etf_mensili = esegui(ETF_MENSILI, analizza_watch)
 
     posseduti = {t.get("ticker") for t in portafoglio}
     watchlist_ai = seleziona(
@@ -572,6 +583,7 @@ def main():
         "watchlist": watchlist,
         "watchlist_ai": watchlist_ai,
         "watchlist_dividendi": watchlist_div,
+        "etf_mensili": etf_mensili,
     }
     with open("dati.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

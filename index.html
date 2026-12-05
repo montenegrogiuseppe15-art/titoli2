@@ -685,6 +685,11 @@ function pagWatchlist() {
     <h3>Dividendi · verso i ${eur0(ob)} al mese</h3>
     <p class="tenue" style="margin-top:0">Titoli che non hai ancora e che pagano dividendi. A ogni aggiornamento confronto ${dv.monitorati} titoli e tengo i ${dv.elenco.length} con il rendimento più alto, tra il ${num(2.5,1)}% e il 10%: oltre il 10% il dividendo è spesso a rischio.${dv.scartati && dv.scartati.length ? ' Fuori dal range in questo momento: ' + dv.scartati.map(esc).join(', ') + '.' : ''} Aprendo un titolo vedi quante azioni servirebbero per +10 € al mese netti. Chi paga ogni mese rende più regolare l’incasso.</p>
     ${dv.elenco.map(x => schedaWatch(x, 'div')).join('')}${usciti(dv)}` : '';
+  const etf = D.etf_mensili || [];
+  const sezEtf = etf.length ? `
+    <h3>ETF a distribuzione mensile</h3>
+    <p class="tenue" style="margin-top:0">Pagano ogni mese e sono pi\u00f9 diversificati di una singola azione. Sono quasi tutti obbligazionari: rendono meno delle azioni ma sono meno rischiosi. Attenzione: i titoli di Stato sono tassati al 12,5%, gli altri al 26%, quindi il netto qui sotto \u00e8 indicativo. Verifica sempre costi e codice sul sito del gestore.</p>
+    ${etf.map(x => schedaWatch(x, 'div')).join('')}` : '';
   const sezAi = ai && ai.elenco && ai.elenco.length ? `
     <h3>Intelligenza artificiale · si aggiorna da sola</h3>
     <p class="tenue" style="margin-top:0">A ogni aggiornamento confronto ${ai.monitorati} titoli del settore AI, in dollari e in euro, e tengo i ${ai.elenco.length} con la migliore performance a 6 mesi. È un criterio meccanico, non un consiglio: un titolo che è salito molto può anche correggere. I prezzi sono convertiti in euro.</p>
@@ -695,6 +700,7 @@ function pagWatchlist() {
     <h3>Le mie idee</h3>
     ${lista.map(x => schedaWatch(x)).join('') || '<div class="card">Nessun titolo in watchlist.</div>'}
     ${sezDiv}
+    ${sezEtf}
     ${sezAi}
     <p><small>Aggiornato: ${esc(D.aggiornato)}.</small></p>`;
 }
@@ -750,6 +756,7 @@ async function salvaConfig(modifica, descrizione) {
   for (let tent = 0; tent < 2; tent++) {
     try {
       const lettura = await ghLeggi();
+      if (!lettura.cfg && !D.config) throw new Error('I dati non sono ancora aggiornati: su GitHub apri Actions, scegli \u201cAggiorna dati\u201d, tocca Run workflow, aspetta la spunta verde e ricarica la pagina.');
       const cfg = lettura.cfg || JSON.parse(JSON.stringify(D.config));
       modifica(cfg);
       await ghScrivi(cfg, lettura.sha, descrizione);
