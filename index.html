@@ -40,6 +40,7 @@
 
   /* badge e segnali */
   .badge{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+  .nuovo{background:var(--brown);color:#fff;font-size:10px;padding:2px 7px;vertical-align:2px}
   .COMPRA{background:var(--gain);color:#fff}
   .TIENI{background:var(--sand);color:var(--ink)}
   .VENDI{background:var(--loss);color:#fff}
@@ -534,34 +535,46 @@ function dettaglio(ticker) {
 }
 
 /* ---------- pagina: watchlist ---------- */
+function schedaWatch(x) {
+  if (x.errore) return `<div class="card"><b>${esc(x.nome)}</b> <small>${esc(x.ticker)}</small><div class="giu">Dati non disponibili: ${esc(x.errore)}</div></div>`;
+  const f = x.fondamentali || {}, p = x.perf || {};
+  const usd = x.valuta === 'USD' && x.prezzo_loc != null;
+  return `<details class="card wc"><summary>
+      <div class="testa"><div><div class="nome" style="font-size:17px">${esc(x.nome)}${x.nuovo ? ' <span class="badge nuovo">NUOVO</span>' : ''}</div>
+        <small>${esc(x.ticker)}${usd ? ' · quotato in dollari' : ''}</small></div>${badge(x.verdetto)}</div>
+      <div class="griglia">
+        <div><small>Prezzo</small><b>${eur(x.prezzo)}</b><span class="${cls(x.variazione)}">${pct(x.variazione)} oggi</span>${usd ? `<span class="tenue">${num(x.prezzo_loc)} $</span>` : ''}</div>
+        <div><small>6 mesi</small><b class="${cls(p['6m'])}">${pct(p['6m'],0)}</b><span class="tenue">1 anno ${pct(p['1a'],0)}</span></div>
+        <div><small>Dividendo</small><b>${num(x.rend_div,1)}%</b><span class="tenue">annuo</span></div>
+      </div></summary>
+    <div class="corpo">
+      <p class="tenue" style="margin:0 0 8px">${esc(x.nota)}</p>
+      ${x.motivo ? `<p style="margin:0 0 8px;font-size:14px"><b>Perché è in lista:</b> ${esc(x.motivo)}</p>` : ''}
+      ${riga('RSI a 14 giorni', num(x.rsi,0))}
+      ${riga('Media 50 / 200 giorni', eur(x.ma50) + ' / ' + (x.ma200 ? eur(x.ma200) : 'n/d'))}
+      ${riga('Dal massimo 52 sett.', pct(x.dist_max))}
+      ${riga('Volatilità annua', x.volatilita != null ? num(x.volatilita,0) + '%' : 'n/d')}
+      ${riga('P/E', f.pe != null ? num(f.pe,1) : 'n/d')}
+      ${riga('Ultimo stacco', x.ultimo_stacco ? x.ultimo_stacco + (x.ultimo_importo ? ' · ' + num(x.ultimo_importo,4) + ' €' : '') : 'n/d')}
+      <hr>${(x.motivi || []).map(m => `<div class="motivo">• ${esc(m)}</div>`).join('')}
+    </div></details>`;
+}
+
 function pagWatchlist() {
   const lista = D.watchlist || [];
-  const schede = lista.map(x => {
-    if (x.errore) return `<div class="card"><b>${esc(x.nome)}</b> <small>${esc(x.ticker)}</small><div class="giu">Dati non disponibili: ${esc(x.errore)}</div></div>`;
-    const f = x.fondamentali || {}, p = x.perf || {};
-    return `<details class="card wc"><summary>
-        <div class="testa"><div><div class="nome" style="font-size:17px">${esc(x.nome)}</div><small>${esc(x.ticker)}</small></div>${badge(x.verdetto)}</div>
-        <div class="griglia">
-          <div><small>Prezzo</small><b>${eur(x.prezzo)}</b><span class="${cls(x.variazione)}">${pct(x.variazione)} oggi</span></div>
-          <div><small>1 anno</small><b class="${cls(p['1a'])}">${pct(p['1a'],0)}</b><span class="tenue">da inizio anno ${pct(p.ytd,0)}</span></div>
-          <div><small>Dividendo</small><b>${num(x.rend_div,1)}%</b><span class="tenue">annuo</span></div>
-        </div></summary>
-      <div class="corpo">
-        <p class="tenue" style="margin:0 0 8px">${esc(x.nota)}</p>
-        ${riga('RSI a 14 giorni', num(x.rsi,0))}
-        ${riga('Media 50 / 200 giorni', eur(x.ma50) + ' / ' + (x.ma200 ? eur(x.ma200) : 'n/d'))}
-        ${riga('Dal massimo 52 sett.', pct(x.dist_max))}
-        ${riga('Volatilità annua', x.volatilita != null ? num(x.volatilita,0) + '%' : 'n/d')}
-        ${riga('P/E', f.pe != null ? num(f.pe,1) : 'n/d')}
-        ${riga('Ultimo stacco', x.ultimo_stacco ? x.ultimo_stacco + (x.ultimo_importo ? ' · ' + num(x.ultimo_importo,4) + ' €' : '') : 'n/d')}
-        <hr>${x.motivi.map(m => `<div class="motivo">• ${esc(m)}</div>`).join('')}
-      </div></details>`;
-  }).join('');
+  const ai = D.watchlist_ai;
+  const sezAi = ai && ai.elenco && ai.elenco.length ? `
+    <h3>Intelligenza artificiale · si aggiorna da sola</h3>
+    <p class="tenue" style="margin-top:0">A ogni aggiornamento confronto ${ai.monitorati} titoli del settore AI, in dollari e in euro, e tengo i ${ai.elenco.length} con la migliore performance a 6 mesi. È un criterio meccanico, non un consiglio: un titolo che è salito molto può anche correggere. I prezzi sono convertiti in euro.</p>
+    ${ai.elenco.map(schedaWatch).join('')}
+    ${ai.usciti && ai.usciti.length ? `<p class="tenue">Usciti dall’ultimo aggiornamento: ${ai.usciti.map(esc).join(', ')}.</p>` : ''}` : '';
   document.getElementById('app').innerHTML = `
     <h1>Watchlist</h1>
-    <p class="tenue" style="margin-top:-6px">Titoli da tenere d’occhio, scelti per completare il portafoglio. Toccane uno per i dettagli. Non sono consigli d’acquisto.</p>
-    ${schede || '<div class="card">Nessun titolo in watchlist.</div>'}
-    <p><small>Aggiornato: ${esc(D.aggiornato)}. Per cambiare la lista modifica WATCHLIST in aggiorna.py.</small></p>`;
+    <p class="tenue" style="margin-top:-6px">Titoli da tenere d’occhio. Toccane uno per i dettagli. Non sono consigli d’acquisto.</p>
+    <h3>Le mie idee</h3>
+    ${lista.map(schedaWatch).join('') || '<div class="card">Nessun titolo in watchlist.</div>'}
+    ${sezAi}
+    <p><small>Aggiornato: ${esc(D.aggiornato)}. Per cambiare le liste modifica WATCHLIST e AI_UNIVERSO in aggiorna.py.</small></p>`;
 }
 
 /* ---------- navigazione ---------- */

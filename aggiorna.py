@@ -74,6 +74,33 @@ WATCHLIST = [
      "nota": "ETF azionario globale: serve da metro di confronto per il tuo portafoglio."},
 ]
 
+# ----------------------------------------------------------------------------
+# WATCHLIST AI, AGGIORNATA IN AUTOMATICO
+# A ogni aggiornamento lo script analizza tutti i titoli di questo elenco e tiene
+# in pagina i N_AI con la migliore performance a 6 mesi. E' un criterio meccanico
+# (momentum), non una raccomandazione. Per aggiungere un titolo al "bacino" basta
+# una riga: valuta USD per i titoli quotati negli Stati Uniti, EUR per quelli europei.
+# ----------------------------------------------------------------------------
+N_AI = 6
+AI_UNIVERSO = [
+    {"nome": "NVIDIA", "ticker": "NVDA", "valuta": "USD", "nota": "Chip e acceleratori per l'AI: il fornitore di riferimento dei data center."},
+    {"nome": "Microsoft", "ticker": "MSFT", "valuta": "USD", "nota": "Cloud Azure e partnership con OpenAI."},
+    {"nome": "Alphabet", "ticker": "GOOGL", "valuta": "USD", "nota": "Modelli Gemini, cloud e chip propri per l'AI."},
+    {"nome": "Amazon", "ticker": "AMZN", "valuta": "USD", "nota": "Cloud AWS e chip propri per l'addestramento dei modelli."},
+    {"nome": "Meta Platforms", "ticker": "META", "valuta": "USD", "nota": "Investe molto in modelli aperti e infrastrutture AI."},
+    {"nome": "Broadcom", "ticker": "AVGO", "valuta": "USD", "nota": "Chip personalizzati e reti per i data center AI."},
+    {"nome": "AMD", "ticker": "AMD", "valuta": "USD", "nota": "Alternativa ai chip NVIDIA per l'AI nei data center."},
+    {"nome": "TSMC", "ticker": "TSM", "valuta": "USD", "nota": "Produce la maggior parte dei chip AI avanzati (titolo ADR)."},
+    {"nome": "Oracle", "ticker": "ORCL", "valuta": "USD", "nota": "Cloud e database, con grandi contratti per capacita' AI."},
+    {"nome": "Palantir", "ticker": "PLTR", "valuta": "USD", "nota": "Software di analisi dati e AI per aziende e governi."},
+    {"nome": "Micron", "ticker": "MU", "valuta": "USD", "nota": "Memorie ad alta banda necessarie ai chip AI."},
+    {"nome": "Arm Holdings", "ticker": "ARM", "valuta": "USD", "nota": "Architetture di processori usate in molti chip AI."},
+    {"nome": "ASML", "ticker": "ASML", "valuta": "USD", "nota": "Macchine per produrre chip avanzati (titolo ADR in dollari)."},
+    {"nome": "ServiceNow", "ticker": "NOW", "valuta": "USD", "nota": "Software aziendale con funzioni di AI integrate."},
+    {"nome": "Snowflake", "ticker": "SNOW", "valuta": "USD", "nota": "Piattaforma dati per applicazioni di AI."},
+    {"nome": "Infineon", "ticker": "IFX.DE", "valuta": "EUR", "nota": "Semiconduttori di potenza per i data center (quotata in euro)."},
+]
+
 SOGLIA_DIVIDENDO_ALTO = 6.0   # rendimento annuo in % considerato alto
 ALIQUOTA_STIMATA = 0.26       # trattenuta stimata sui dividendi (solo per la stima del netto)
 
@@ -167,7 +194,7 @@ def fondamentali(tk, cambio, prezzo_loc):
     }
 
 
-def indicatori(tk, chiusure, cambio, div):
+def indicatori(tk, chiusure, cambio, div, con_fond=True):
     """Prezzo, indicatori tecnici, segnale e fondamentali: servono sia per il portafoglio sia per la watchlist."""
     prezzo_loc = float(chiusure.iloc[-1])
     prec_loc = float(chiusure.iloc[-2])
@@ -253,7 +280,7 @@ def indicatori(tk, chiusure, cambio, div):
         "rend_div": round(rend_div, 2),
         "ultimo_stacco": ultimo_stacco,
         "ultimo_importo": round(ultimo_importo, 4) if ultimo_importo else None,
-        "fondamentali": fondamentali(tk, cambio, prezzo_loc),
+        "fondamentali": fondamentali(tk, cambio, prezzo_loc) if con_fond else {},
         "verdetto": verdetto,
         "punti": punti,
         "motivi": motivi,
@@ -326,13 +353,56 @@ def analizza(t, fx):
     return out
 
 
-def analizza_watch(t, fx):
+def analizza_watch(t, fx, con_fond=True):
     tk = yf.Ticker(t["ticker"])
     chiusure = scarica_prezzi(tk)
     cambio = fx if t["valuta"] == "USD" else 1.0
-    base = indicatori(tk, chiusure, cambio, leggi_dividendi(tk))
-    base.update({"nome": t["nome"], "ticker": t["ticker"], "nota": t.get("nota", "")})
+    base = indicatori(tk, chiusure, cambio, leggi_dividendi(tk), con_fond)
+    base.update({"nome": t["nome"], "ticker": t["ticker"], "nota": t.get("nota", ""),
+                 "valuta": t["valuta"], "prezzo_loc": round(base["prezzo"] * cambio, 2)})
     return base
+
+
+def ai_precedente():
+    """Titoli AI mostrati all'aggiornamento precedente (per segnalare entrate e uscite)."""
+    try:
+        with open("dati.json", encoding="utf-8") as f:
+            vecchio = json.load(f).get("watchlist_ai", {}).get("elenco", [])
+        return {x["ticker"]: x["nome"] for x in vecchio}
+    except Exception:
+        return {}
+
+
+def seleziona_ai(fx):
+    candidati = []
+    for t in AI_UNIVERSO:
+        try:
+            if t["valuta"] == "USD" and not fx:
+                raise ValueError("cambio euro-dollaro non disponibile")
+            r = analizza_watch(t, fx, con_fond=False)
+            p6 = r["perf"].get("6m")
+            candidati.append((p6 if p6 is not None else -999.0, t))
+        except Exception as e:
+            print(f"ERRORE AI su {t['nome']} ({t['ticker']}): {e}")
+    candidati.sort(key=lambda c: c[0], reverse=True)
+
+    precedente = ai_precedente()
+    elenco = []
+    for pos, (p6, t) in enumerate(candidati[:N_AI], 1):
+        try:
+            r = analizza_watch(t, fx)
+        except Exception as e:
+            r = {"nome": t["nome"], "ticker": t["ticker"], "nota": t.get("nota", ""), "errore": str(e)}
+        r["posizione"] = pos
+        r["motivo"] = (f"{pos}° su {len(candidati)} titoli AI per performance a 6 mesi "
+                       f"({p6:+.1f}%)" if p6 > -999 else f"{pos}° su {len(candidati)} titoli AI")
+        # "nuovo" solo se c'e' un elenco precedente con cui confrontare
+        r["nuovo"] = bool(precedente) and t["ticker"] not in precedente
+        elenco.append(r)
+
+    attuali = {x["ticker"] for x in elenco}
+    usciti = [nome for tk, nome in precedente.items() if tk not in attuali]
+    return {"elenco": elenco, "usciti": usciti, "monitorati": len(candidati), "criterio": "performance a 6 mesi"}
 
 
 def riepilogo_dividendi(ok):
@@ -362,7 +432,7 @@ def riepilogo_dividendi(ok):
 
 def main():
     fx = None
-    if any(t["valuta"] == "USD" for t in PORTAFOGLIO + WATCHLIST):
+    if any(t["valuta"] == "USD" for t in PORTAFOGLIO + WATCHLIST + AI_UNIVERSO):
         try:
             fx = cambio_eur_usd()
         except Exception:
@@ -383,6 +453,7 @@ def main():
 
     titoli = esegui(PORTAFOGLIO, analizza)
     watchlist = esegui(WATCHLIST, analizza_watch)
+    watchlist_ai = seleziona_ai(fx)
 
     ok = [x for x in titoli if "errore" not in x]
     if not ok:
@@ -409,6 +480,7 @@ def main():
         "dividendi": dividendi,
         "titoli": titoli,
         "watchlist": watchlist,
+        "watchlist_ai": watchlist_ai,
     }
     with open("dati.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
