@@ -163,7 +163,25 @@ const chiaveMese = (y, m) => y + '-' + String(m + 1).padStart(2, '0');
 const nomeMese = k => { const [y,m] = k.split('-'); return MESI[+m-1] + ' ' + y; };
 const eurCompatto = n => n >= 1000 ? num(n/1000, n >= 10000 ? 0 : 1) + 'k' : num(n, n < 10 && n % 1 ? 1 : 0);
 
-let D = null;
+let D = null, CIFRATO = false, PW = '';
+const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const enB64 = u => btoa(String.fromCharCode(...u));
+async function chiaveDa(pw, salt) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256'}, km, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function decifraJ(w, pw) {
+  const k = await chiaveDa(pw, deB64(w.salt));
+  const p = await crypto.subtle.decrypt({name: 'AES-GCM', iv: deB64(w.iv)}, k, deB64(w.ct));
+  return JSON.parse(new TextDecoder().decode(p));
+}
+async function cifraJ(obj, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await chiaveDa(pw, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k, new TextEncoder().encode(JSON.stringify(obj))));
+  return {v: 1, salt: enB64(salt), iv: enB64(iv), ct: enB64(ct)};
+}
+
 let periodoDiv = '12';
 
 /* ---------- tooltip ---------- */
@@ -735,10 +753,13 @@ async function ghLeggi() {
   if (r.status === 401 || r.status === 403) throw new Error('Token non valido o senza permesso di lettura.');
   if (!r.ok) throw new Error('GitHub ha risposto con errore ' + r.status + '.');
   const j = await r.json();
-  return {cfg: JSON.parse(deb64(j.content)), sha: j.sha};
+  let cfg = JSON.parse(deb64(j.content));
+  if (cfg && cfg.ct) cfg = await decifraJ(cfg, PW);
+  return {cfg, sha: j.sha};
 }
 async function ghScrivi(cfg, sha, messaggio) {
-  const corpo = {message: messaggio, content: b64(JSON.stringify(cfg, null, 1)), branch: 'main'};
+  const dacifrare = CIFRATO && PW ? await cifraJ(cfg, PW) : cfg;
+  const corpo = {message: messaggio, content: b64(JSON.stringify(dacifrare, null, 1)), branch: 'main'};
   if (sha) corpo.sha = sha;
   const r = await gh('/contents/portafoglio.json', {method: 'PUT', body: JSON.stringify(corpo)});
   if (r.status === 401 || r.status === 403) throw new Error('Il token non può scrivere: servono i permessi “Contents: Read and write”.');
@@ -778,7 +799,8 @@ function attendiAggiornamento() {
   attesa = setInterval(async () => {
     giri++;
     try {
-      const d = await (await fetch('dati.json?t=' + Date.now())).json();
+      let d = await (await fetch('dati.json?t=' + Date.now())).json();
+      if (d.ct) d = await decifraJ(d, PW);
       if (d.aggiornato !== prima) { D = d; clearInterval(attesa); messaggio('Dati aggiornati: ora vedi le modifiche in tutte le pagine.', 'ok'); }
     } catch (e) {}
     if (giri > 40) clearInterval(attesa);
@@ -979,8 +1001,38 @@ function mostra() {
   scrollTo(0, 0);
 }
 addEventListener('hashchange', mostra);
-fetch('dati.json?t=' + Date.now()).then(r => r.json()).then(d => { D = d; mostra(); })
-  .catch(() => { document.getElementById('app').textContent = 'Dati non disponibili. Riprova tra poco.'; });
+function chiediPassword(w, errore) {
+  document.getElementById('app').innerHTML = `
+    <h1>Il mio portafoglio</h1>
+    <div class="card"><h2>Accesso protetto</h2>
+      ${errore ? '<div class="msg err">' + esc(errore) + '</div>' : ''}
+      <label class="f" for="pw_in">Password</label>
+      <input class="campo" id="pw_in" type="password" autocomplete="current-password" autocapitalize="none">
+      <button class="btn" id="pw_ok">Entra</button>
+      <p class="tenue" style="margin:10px 0 0">I dati sono cifrati: senza password non si leggono. La password resta solo su questo telefono.</p>
+    </div>`;
+  const prova = async () => {
+    const pw = document.getElementById('pw_in').value;
+    if (!pw) return;
+    document.getElementById('pw_ok').disabled = true;
+    try { avvia(await decifraJ(w, pw), pw); }
+    catch (e) { chiediPassword(w, 'Password errata.'); }
+  };
+  document.getElementById('pw_ok').onclick = prova;
+  document.getElementById('pw_in').addEventListener('keydown', e => { if (e.key === 'Enter') prova(); });
+}
+function avvia(d, pw) {
+  D = d; PW = pw || '';
+  if (PW) lsSet('pw_portafoglio', PW);
+  mostra();
+}
+fetch('dati.json?t=' + Date.now()).then(r => r.json()).then(async d => {
+  if (!d.ct) { CIFRATO = false; D = d; mostra(); return; }
+  CIFRATO = true;
+  const salvata = lsGet('pw_portafoglio');
+  if (salvata) { try { avvia(await decifraJ(d, salvata), salvata); return; } catch (e) { lsSet('pw_portafoglio', null); } }
+  chiediPassword(d);
+}).catch(() => { document.getElementById('app').textContent = 'Dati non disponibili. Riprova tra poco.'; });
 </script>
 </body>
 </html>

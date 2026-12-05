@@ -1,5 +1,8 @@
+import base64
+import hashlib
 import json
 import math
+import os
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -164,12 +167,52 @@ SETTORI = {
 }
 
 
+# ----------------------------------------------------------------------------
+# PASSWORD: se nei "Secrets" del repository esiste PASSWORD_PORTAFOGLIO, dati.json e
+# portafoglio.json vengono salvati cifrati (AES-256) e si leggono solo con la password.
+# ----------------------------------------------------------------------------
+PASSWORD = os.environ.get("PASSWORD_PORTAFOGLIO", "")
+ITERAZIONI = 200000
+
+
+def _chiave(salt):
+    return hashlib.pbkdf2_hmac("sha256", PASSWORD.encode("utf-8"), salt, ITERAZIONI, 32)
+
+
+def cifra(obj):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt, iv = os.urandom(16), os.urandom(12)
+    ct = AESGCM(_chiave(salt)).encrypt(iv, json.dumps(obj, ensure_ascii=False).encode("utf-8"), None)
+    b = lambda x: base64.b64encode(x).decode()
+    return {"v": 1, "salt": b(salt), "iv": b(iv), "ct": b(ct)}
+
+
+def decifra(w):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    if not PASSWORD:
+        raise SystemExit("Il file e' cifrato ma manca il secret PASSWORD_PORTAFOGLIO.")
+    d = lambda x: base64.b64decode(x)
+    return json.loads(AESGCM(_chiave(d(w["salt"]))).decrypt(d(w["iv"]), d(w["ct"]), None).decode("utf-8"))
+
+
+def leggi_json(percorso):
+    with open(percorso, encoding="utf-8") as f:
+        o = json.load(f)
+    return (decifra(o), True) if isinstance(o, dict) and "ct" in o else (o, False)
+
+
+def scrivi_json(percorso, obj):
+    with open(percorso, "w", encoding="utf-8") as f:
+        json.dump(cifra(obj) if PASSWORD else obj, f, ensure_ascii=False, indent=None if PASSWORD else 1)
+
+
 def carica_config():
     """Legge portafoglio.json (modificabile dalla pagina); se manca usa gli elenchi qui sopra."""
     try:
-        with open("portafoglio.json", encoding="utf-8") as f:
-            c = json.load(f)
-    except Exception:
+        c, cifrato = leggi_json("portafoglio.json")
+        if PASSWORD and not cifrato:
+            scrivi_json("portafoglio.json", c)   # lo metto sotto password
+    except FileNotFoundError:
         c = {}
     return (c.get("portafoglio", PORTAFOGLIO_BASE),
             c.get("watchlist", WATCHLIST_BASE),
@@ -445,8 +488,7 @@ def analizza_watch(t, fx, con_fond=True):
 def elenco_precedente(chiave):
     """Titoli mostrati all'aggiornamento precedente (per segnalare entrate e uscite)."""
     try:
-        with open("dati.json", encoding="utf-8") as f:
-            vecchio = json.load(f).get(chiave, {}).get("elenco", [])
+        vecchio = leggi_json("dati.json")[0].get(chiave, {}).get("elenco", [])
         return {x["ticker"]: x["nome"] for x in vecchio}
     except Exception:
         return {}
@@ -585,8 +627,7 @@ def main():
         "watchlist_dividendi": watchlist_div,
         "etf_mensili": etf_mensili,
     }
-    with open("dati.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
+    scrivi_json("dati.json", out)
 
 
 if __name__ == "__main__":

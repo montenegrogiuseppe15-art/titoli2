@@ -29,10 +29,13 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python aggiorna.py
+        env:
+          PASSWORD_PORTAFOGLIO: ${{ secrets.PASSWORD_PORTAFOGLIO }}
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add dati.json
+          git add portafoglio.json || true
           git commit -m "Aggiorna dati" || exit 0
           git pull --rebase
           git push
