@@ -69,6 +69,10 @@
   .hit{fill:transparent}
   .hit:hover{fill:rgba(154,90,28,.08)}
   .tip{position:fixed;z-index:50;display:none;pointer-events:none;background:var(--ink);color:#fbf7f0;padding:7px 10px;border-radius:10px;font-size:12px;white-space:pre-line;box-shadow:0 4px 14px rgba(59,44,32,.25);max-width:240px}
+  .trk{position:relative;height:28px;margin:14px 0 6px}
+  .trk .rng{position:absolute;top:11px;height:6px;border-radius:3px;background:#e2d3bb}
+  .trk .mk{position:absolute;top:2px;width:4px;height:24px;border-radius:2px;transform:translateX(-2px)}
+  .trk .tg{background:var(--teal)}.trk .pr{background:var(--brown)}
   .gauge{position:relative;height:10px;border-radius:5px;margin:10px 0 4px;background:linear-gradient(90deg,var(--gain) 0 30%,var(--sand) 30% 70%,var(--loss) 70% 100%)}
   .gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
   .scala{display:flex;justify-content:space-between}
@@ -289,6 +293,42 @@ function attivaLinea(x) {
   rect.addEventListener('pointerleave', () => { mx.style.display = 'none'; mp.style.display = 'none'; });
 }
 
+const GIUDIZI = {strong_buy:'Acquisto forte', buy:'Acquisto', hold:'Mantenere', underperform:'Sottoperformare', sell:'Vendere'};
+
+function divergenti(items) {
+  const vmin = Math.min(0, ...items.map(i => i.v)), vmax = Math.max(0, ...items.map(i => i.v));
+  const range = (vmax - vmin) || 1, zero = (-vmin / range) * 100;
+  return items.map(i => {
+    const w = Math.abs(i.v) / range * 100;
+    const barra = i.v >= 0
+      ? `<i class="pos" style="left:${zero.toFixed(1)}%;width:${w.toFixed(1)}%"></i>`
+      : `<i class="neg" style="left:${(zero - w).toFixed(1)}%;width:${w.toFixed(1)}%"></i>`;
+    return `<a class="brow" href="${vai(i.ticker)}" data-tip="${esc(i.tip)}">
+      <span class="bl">${esc(i.nome)}</span>
+      <span class="bt"><span class="zero" style="left:${zero.toFixed(1)}%"></span>${barra}</span>
+      <b class="bv ${cls(i.v)}">${pct(i.v,0)}</b></a>`;
+  }).join('');
+}
+
+function targetCard(x) {
+  const f = x.fondamentali || {};
+  if (f.target == null) return `<h3>Target degli analisti</h3><div class="card"><small>Nessun target disponibile per questo titolo.</small></div>`;
+  let barra = '';
+  if (f.target_min != null && f.target_max != null) {
+    const lo = Math.min(f.target_min, x.prezzo), hi = Math.max(f.target_max, x.prezzo), r = (hi - lo) || 1;
+    const pos = v => (v - lo) / r * 100;
+    barra = `<div class="trk"><i class="rng" style="left:${pos(f.target_min).toFixed(1)}%;width:${(pos(f.target_max) - pos(f.target_min)).toFixed(1)}%"></i>
+        <span class="mk tg" style="left:${pos(f.target).toFixed(1)}%"></span><span class="mk pr" style="left:${pos(x.prezzo).toFixed(1)}%"></span></div>
+      <div class="legenda" style="margin-top:0"><span><i style="background:var(--teal)"></i>Target medio</span><span><i style="background:var(--brown)"></i>Prezzo oggi</span><span><i style="background:#e2d3bb"></i>Da ${eur(f.target_min)} a ${eur(f.target_max)}</span></div>`;
+  }
+  return `<h3>Target degli analisti</h3><div class="card">
+    <div class="tiles">
+      ${tile('Target medio', eur(f.target), pct(f.upside) + ' dal prezzo di oggi', cls(f.upside))}
+      ${tile('Giudizio medio', GIUDIZI[f.giudizio] || 'n/d', f.n_analisti ? f.n_analisti + ' analisti' : '')}
+    </div>${barra}
+    <p class="tenue" style="margin:10px 0 0">I target sono opinioni degli analisti, spesso aggiornate con ritardo e spesso sbagliate: un dato in più, non una previsione.</p></div>`;
+}
+
 /* ---------- pagina: dashboard ---------- */
 function home() {
   const t = D.totale, dv = D.dividendi;
@@ -307,20 +347,18 @@ function home() {
       <b class="bv">${num(peso,1)}%</b></a>`;
   }).join('');
 
-  // rendimento: barre divergenti attorno allo zero
-  const perRend = ok.slice().sort((a,b) => b.guadagno_pct - a.guadagno_pct);
-  const vmin = Math.min(0, ...perRend.map(x => x.guadagno_pct)), vmax = Math.max(0, ...perRend.map(x => x.guadagno_pct));
-  const range = (vmax - vmin) || 1, zero = (-vmin / range) * 100;
-  const rend = perRend.map(x => {
-    const v = x.guadagno_pct, w = Math.abs(v) / range * 100;
-    const barra = v >= 0
-      ? `<i class="pos" style="left:${zero.toFixed(1)}%;width:${w.toFixed(1)}%"></i>`
-      : `<i class="neg" style="left:${(zero - w).toFixed(1)}%;width:${w.toFixed(1)}%"></i>`;
-    return `<a class="brow" href="${vai(x.ticker)}" data-tip="${esc(x.nome + '\n' + eur(x.guadagno) + ' (' + pct(v) + ')')}">
-      <span class="bl">${esc(x.nome)}</span>
-      <span class="bt"><span class="zero" style="left:${zero.toFixed(1)}%"></span>${barra}</span>
-      <b class="bv ${cls(v)}">${pct(v,0)}</b></a>`;
-  }).join('');
+  // rendimento e potenziale secondo gli analisti: barre divergenti attorno allo zero
+  const rend = divergenti(ok.slice().sort((a,b) => b.guadagno_pct - a.guadagno_pct).map(x => ({
+    ticker: x.ticker, nome: x.nome, v: x.guadagno_pct,
+    tip: x.nome + '\n' + eur(x.guadagno) + ' (' + pct(x.guadagno_pct) + ')'
+  })));
+  const conTarget = ok.filter(x => x.fondamentali && x.fondamentali.upside != null)
+    .sort((a,b) => b.fondamentali.upside - a.fondamentali.upside);
+  const potenziale = conTarget.length ? divergenti(conTarget.map(x => ({
+    ticker: x.ticker, nome: x.nome, v: x.fondamentali.upside,
+    tip: x.nome + '\nTarget medio ' + eur(x.fondamentali.target) + ' (' + pct(x.fondamentali.upside) + ')'
+      + (x.fondamentali.n_analisti ? '\n' + x.fondamentali.n_analisti + ' analisti' : '')
+  }))) : '';
 
   // dividendi: ultimi 12 mesi + prossimi 12
   const oggi = new Date();
@@ -357,6 +395,8 @@ function home() {
     <div class="card"><h2>Dividendi per mese</h2>${grafDiv}<small>Tocca il grafico per il calendario completo.</small></div>
 
     <div class="card"><h2>Rendimento per titolo</h2>${rend}</div>
+
+    ${potenziale ? `<div class="card"><h2>Target degli analisti</h2><small>Distanza tra il prezzo di oggi e il target medio</small>${potenziale}</div>` : ''}
 
     <div class="card"><h2>Peso nel portafoglio</h2>${compos}</div>
 
@@ -519,13 +559,14 @@ function dettaglio(ticker) {
       ${tile('Dal minimo 52 sett.', pct(x.dist_min), 'minimo ' + eur(x.min52), cls(x.dist_min))}
     </div>
 
+    ${targetCard(x)}
+
     <h3>Fondamentali</h3>
     <div class="card">
       ${riga('P/E (utili passati)', f.pe != null ? num(f.pe,1) : 'n/d')}
       ${riga('P/E atteso', f.pe_atteso != null ? num(f.pe_atteso,1) : 'n/d')}
       ${riga('Utili distribuiti (payout)', f.payout != null ? f.payout + '%' : 'n/d')}
       ${riga('Capitalizzazione', f.cap_mld != null ? num(f.cap_mld,1) + ' mld €' : 'n/d')}
-      ${riga('Target medio analisti', f.target != null ? eur(f.target) + '<br><small>' + pct(f.upside) + ' dal prezzo</small>' : 'n/d')}
     </div>
 
     <h3>Operazioni</h3>
@@ -555,6 +596,7 @@ function schedaWatch(x) {
       ${riga('Dal massimo 52 sett.', pct(x.dist_max))}
       ${riga('Volatilità annua', x.volatilita != null ? num(x.volatilita,0) + '%' : 'n/d')}
       ${riga('P/E', f.pe != null ? num(f.pe,1) : 'n/d')}
+      ${riga('Target analisti', f.target != null ? eur(f.target) + ' (' + pct(f.upside,0) + ')' : 'n/d')}
       ${riga('Ultimo stacco', x.ultimo_stacco ? x.ultimo_stacco + (x.ultimo_importo ? ' · ' + num(x.ultimo_importo,4) + ' €' : '') : 'n/d')}
       <hr>${(x.motivi || []).map(m => `<div class="motivo">• ${esc(m)}</div>`).join('')}
     </div></details>`;

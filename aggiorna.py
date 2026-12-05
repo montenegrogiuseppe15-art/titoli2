@@ -40,15 +40,15 @@ PORTAFOGLIO = [
      "movimenti": [{"data": "2026-02-10", "quantita": 5}]},
     # Titoli PEE: per ogni azione acquistata ne e' stata regalata una.
     # Carico = 4 x 282,05 + 4 x 164,91 = 1787,84 euro per le prime 16 azioni.
-    # Ordine prenotato per il 14/12/2026: 16 azioni (8 pagate 187,60 = 1500,80 euro + 8 regalate),
-    # bloccate per tre anni. Carico totale = 1787,84 + 1500,80 = 3288,64 euro.
-    {"nome": "EssilorLuxottica", "ticker": "EL.PA", "carico": 3288.64, "valuta": "EUR",
+    # Ordine prenotato per il 14/12/2026: 8 azioni (4 pagate 187,60 = 750,40 euro + 4 regalate),
+    # bloccate per tre anni. Carico totale = 1787,84 + 750,40 = 2538,24 euro.
+    {"nome": "EssilorLuxottica", "ticker": "EL.PA", "carico": 2538.24, "valuta": "EUR",
      "movimenti": [{"data": "2023-12-05", "quantita": 8},
                    {"data": "2025-04-16", "quantita": 8},
-                   {"data": "2026-12-14", "quantita": 16, "costo": 1500.80}],
+                   {"data": "2026-12-14", "quantita": 8, "costo": 750.40}],
      "vincoli": [{"quantita": 8, "fino_al": "2028-04-17"},
                  {"quantita": 8, "fino_al": "2026-12-05"},
-                 {"quantita": 16, "fino_al": "2029-12-14"}]},
+                 {"quantita": 8, "fino_al": "2029-12-14"}]},
 ]
 
 # ----------------------------------------------------------------------------
@@ -182,6 +182,8 @@ def fondamentali(tk, cambio, prezzo_loc):
 
     pe, pe_atteso, payout = num("trailingPE"), num("forwardPE"), num("payoutRatio")
     cap, target = num("marketCap"), num("targetMeanPrice")
+    t_min, t_max, n_an = num("targetLowPrice"), num("targetHighPrice"), num("numberOfAnalystOpinions")
+    giudizio = info.get("recommendationKey")
     settore = info.get("sector")
     return {
         "pe": round(pe, 1) if pe else None,
@@ -191,6 +193,10 @@ def fondamentali(tk, cambio, prezzo_loc):
         "settore": SETTORI.get(settore, settore),
         "target": round(target / cambio, 2) if target else None,
         "upside": round((target / prezzo_loc - 1) * 100, 1) if target and prezzo_loc else None,
+        "target_min": round(t_min / cambio, 2) if t_min else None,
+        "target_max": round(t_max / cambio, 2) if t_max else None,
+        "n_analisti": int(n_an) if n_an else None,
+        "giudizio": giudizio if giudizio and giudizio != "none" else None,
     }
 
 
