@@ -1,11 +1,11 @@
 {
- "aggiornato": "05/12/2026 08:03",
+ "aggiornato": "05/12/2026 08:09",
  "totale": {
   "valore": 3561.8,
   "carico": 2670.54,
   "guadagno": 891.26,
   "guadagno_pct": 33.37,
-  "dividendo_annuo": 154.68,
+  "dividendo_annuo": 122.68,
   "n_compra": 1,
   "n_tieni": 8,
   "n_vendi": 0,
@@ -14,7 +14,7 @@
  "dividendi": {
   "lordo_totale": 183.28,
   "netto_stimato": 135.63,
-  "stimato_12m": 154.68,
+  "stimato_12m": 122.68,
   "per_anno": {
    "2026": 83.88,
    "2025": 67.8,
@@ -359,9 +359,9 @@
    {
     "iso": "2027-05-05",
     "data": "05/05/2027",
-    "azioni": 32,
+    "azioni": 24,
     "per_azione": 4.0,
-    "lordo": 128.0,
+    "lordo": 96.0,
     "nome": "EssilorLuxottica",
     "ticker": "EL.PA"
    },
@@ -1053,7 +1053,11 @@
     "cap_mld": 0.5,
     "settore": "Comunicazioni",
     "target": 2.65,
-    "upside": 51.3
+    "upside": 51.3,
+    "target_min": 2.2,
+    "target_max": 3.0,
+    "n_analisti": 4,
+    "giudizio": null
    },
    "verdetto": "TIENI",
    "punti": 1,
@@ -1584,7 +1588,11 @@
     "cap_mld": 25.2,
     "settore": "Tecnologia",
     "target": 46.93,
-    "upside": 22.2
+    "upside": 22.2,
+    "target_min": 35.14,
+    "target_max": 66.59,
+    "n_analisti": 12,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": 0,
@@ -1776,7 +1784,7 @@
      55.955,
      54.514,
      54.217,
-     54.523,
+     54.524,
      55.379,
      55.793,
      55.838,
@@ -1973,7 +1981,7 @@
      56.714,
      56.603,
      56.473,
-     56.334,
+     56.335,
      56.201,
      56.025,
      55.847,
@@ -2172,7 +2180,11 @@
     "cap_mld": 53.1,
     "settore": "Immobiliare",
     "target": 59.02,
-    "upside": 5.9
+    "upside": 5.9,
+    "target_min": 54.56,
+    "target_max": 69.36,
+    "n_analisti": 21,
+    "giudizio": "hold"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -2979,7 +2991,11 @@
     "cap_mld": 4.7,
     "settore": "Industria",
     "target": 17.49,
-    "upside": 20.6
+    "upside": 20.6,
+    "target_min": 14.5,
+    "target_max": 19.0,
+    "n_analisti": 10,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -3588,7 +3604,11 @@
     "cap_mld": 19.3,
     "settore": "Servizi di pubblica utilità",
     "target": 9.87,
-    "upside": 2.7
+    "upside": 2.7,
+    "target_min": 8.6,
+    "target_max": 11.2,
+    "n_analisti": 20,
+    "giudizio": "hold"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -4213,7 +4233,11 @@
     "cap_mld": 10.8,
     "settore": "Beni di consumo ciclici",
     "target": 55.75,
-    "upside": 40.8
+    "upside": 40.8,
+    "target_min": 39.0,
+    "target_max": 70.0,
+    "n_analisti": 25,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": 0,
@@ -4817,7 +4841,11 @@
     "cap_mld": 98.8,
     "settore": "Finanza",
     "target": 7.5,
-    "upside": 30.2
+    "upside": 30.2,
+    "target_min": 6.4,
+    "target_max": 8.2,
+    "n_analisti": 13,
+    "giudizio": "buy"
    },
    "verdetto": "COMPRA",
    "punti": 2,
@@ -5440,7 +5468,11 @@
     "cap_mld": 9.2,
     "settore": "Beni di consumo ciclici",
     "target": 4.74,
-    "upside": 47.9
+    "upside": 47.9,
+    "target_min": 2.8,
+    "target_max": 10.0,
+    "n_analisti": 20,
+    "giudizio": "hold"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -6028,7 +6060,11 @@
     "cap_mld": 78.7,
     "settore": "Sanità",
     "target": 215.43,
-    "upside": 27.4
+    "upside": 27.4,
+    "target_min": 139.0,
+    "target_max": 285.0,
+    "n_analisti": 23,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": 0,
@@ -6053,7 +6089,7 @@
     },
     {
      "data": "14/12/2026",
-     "quantita": 16,
+     "quantita": 8,
      "in_attesa": true
     }
    ],
@@ -6062,7 +6098,7 @@
    "carico": 1787.84,
    "guadagno": 916.96,
    "guadagno_pct": 51.29,
-   "dividendo_annuo": 128.0,
+   "dividendo_annuo": 96.0,
    "dividendi_storici": [
     {
      "iso": "2024-05-06",
@@ -6090,9 +6126,9 @@
     {
      "iso": "2027-05-05",
      "data": "05/05/2027",
-     "azioni": 32,
+     "azioni": 24,
      "per_azione": 4.0,
-     "lordo": 128.0
+     "lordo": 96.0
     }
    ],
    "vincoli": [
@@ -6101,7 +6137,7 @@
      "fino_al": "17/04/2028"
     },
     {
-     "quantita": 16,
+     "quantita": 8,
      "fino_al": "14/12/2029"
     }
    ]
@@ -6667,7 +6703,11 @@
     "cap_mld": 98.8,
     "settore": "Servizi di pubblica utilità",
     "target": 10.24,
-    "upside": 3.6
+    "upside": 3.6,
+    "target_min": 8.6,
+    "target_max": 12.0,
+    "n_analisti": 23,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -7241,7 +7281,11 @@
     "cap_mld": 70.4,
     "settore": "Energia",
     "target": 28.19,
-    "upside": 12.7
+    "upside": 12.7,
+    "target_min": 21.8,
+    "target_max": 32.8,
+    "n_analisti": 22,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": 1,
@@ -7815,7 +7859,11 @@
     "cap_mld": 38.4,
     "settore": "Industria",
     "target": 29.98,
-    "upside": 24.2
+    "upside": 24.2,
+    "target_min": 24.2,
+    "target_max": 35.0,
+    "n_analisti": 16,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -8389,7 +8437,11 @@
     "cap_mld": 21.0,
     "settore": "Servizi di pubblica utilità",
     "target": 6.46,
-    "upside": 3.9
+    "upside": 3.9,
+    "target_min": 5.6,
+    "target_max": 7.0,
+    "n_analisti": 19,
+    "giudizio": "hold"
    },
    "verdetto": "TIENI",
    "punti": -1,
@@ -8963,7 +9015,11 @@
     "cap_mld": 66.6,
     "settore": "Finanza",
     "target": 44.54,
-    "upside": 0.9
+    "upside": 0.9,
+    "target_min": 32.7,
+    "target_max": 73.0,
+    "n_analisti": 16,
+    "giudizio": "hold"
    },
    "verdetto": "TIENI",
    "punti": 1,
@@ -9537,7 +9593,11 @@
     "cap_mld": 116.6,
     "settore": "Finanza",
     "target": 100.8,
-    "upside": 28.8
+    "upside": 28.8,
+    "target_min": 86.0,
+    "target_max": 113.0,
+    "n_analisti": 18,
+    "giudizio": "buy"
    },
    "verdetto": "COMPRA",
    "punti": 2,
@@ -10111,7 +10171,11 @@
     "cap_mld": 65.7,
     "settore": "Beni di consumo ciclici",
     "target": 402.02,
-    "upside": 9.3
+    "upside": 9.3,
+    "target_min": 330.0,
+    "target_max": 435.0,
+    "n_analisti": 18,
+    "giudizio": "buy"
    },
    "verdetto": "TIENI",
    "punti": 1,
@@ -10685,7 +10749,11 @@
     "cap_mld": null,
     "settore": null,
     "target": null,
-    "upside": null
+    "upside": null,
+    "target_min": null,
+    "target_max": null,
+    "n_analisti": null,
+    "giudizio": null
    },
    "verdetto": "TIENI",
    "punti": 1,
@@ -11262,7 +11330,11 @@
      "cap_mld": 396.5,
      "settore": "Tecnologia",
      "target": 206.29,
-     "upside": 25.4
+     "upside": 25.4,
+     "target_min": 73.98,
+     "target_max": 253.4,
+     "n_analisti": 31,
+     "giudizio": "buy"
     },
     "verdetto": "TIENI",
     "punti": 1,
@@ -11839,7 +11911,11 @@
      "cap_mld": 95.7,
      "settore": "Tecnologia",
      "target": 397.22,
-     "upside": 46.5
+     "upside": 46.5,
+     "target_min": 258.94,
+     "target_max": 499.39,
+     "n_analisti": 46,
+     "giudizio": "strong_buy"
     },
     "verdetto": "TIENI",
     "punti": 1,
@@ -12416,7 +12492,11 @@
      "cap_mld": 3090.5,
      "settore": "Tecnologia",
      "target": 588.34,
-     "upside": 41.4
+     "upside": 41.4,
+     "target_min": 406.91,
+     "target_max": 804.58,
+     "n_analisti": 54,
+     "giudizio": "strong_buy"
     },
     "verdetto": "COMPRA",
     "punti": 2,
@@ -12585,7 +12665,7 @@
      ],
      "prezzi": [
       551.741,
-      575.144,
+      575.145,
       579.382,
       547.467,
       540.441,
@@ -12993,7 +13073,11 @@
      "cap_mld": 1479.2,
      "settore": "Comunicazioni",
      "target": 780.77,
-     "upside": 34.9
+     "upside": 34.9,
+     "target_min": 633.49,
+     "target_max": 971.04,
+     "n_analisti": 58,
+     "giudizio": "strong_buy"
     },
     "verdetto": "TIENI",
     "punti": 1,
@@ -13570,7 +13654,11 @@
      "cap_mld": 2545.2,
      "settore": "Beni di consumo ciclici",
      "target": 301.8,
-     "upside": 28.2
+     "upside": 28.2,
+     "target_min": 212.7,
+     "target_max": 374.54,
+     "n_analisti": 60,
+     "giudizio": "strong_buy"
     },
     "verdetto": "TIENI",
     "punti": 1,
@@ -14147,7 +14235,11 @@
      "cap_mld": 690.5,
      "settore": "Tecnologia",
      "target": 598.18,
-     "upside": 43.4
+     "upside": 43.4,
+     "target_min": 462.4,
+     "target_max": 1156.0,
+     "n_analisti": 49,
+     "giudizio": "strong_buy"
     },
     "verdetto": "TIENI",
     "punti": 1,
