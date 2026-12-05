@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f1e8da">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portafoglio">
+<meta name="theme-color" content="#f1e8da">
 <title>Portafoglio</title>
 <style>
   :root{
@@ -1033,6 +1038,7 @@ fetch('dati.json?t=' + Date.now()).then(r => r.json()).then(async d => {
   if (salvata) { try { avvia(await decifraJ(d, salvata), salvata); return; } catch (e) { lsSet('pw_portafoglio', null); } }
   chiediPassword(d);
 }).catch(() => { document.getElementById('app').textContent = 'Dati non disponibili. Riprova tra poco.'; });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>
 </html>
