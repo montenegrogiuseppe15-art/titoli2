@@ -1,7 +1,7 @@
 {
- "aggiornato": "05/12/2026 15:12",
+ "aggiornato": "05/12/2026 15:14",
  "config": {
-  "obiettivo_mensile": 50.0,
+  "obiettivo_mensile": 25.0,
   "portafoglio": [
    {
     "nome": "Mondadori",
@@ -2369,7 +2369,7 @@
    "ultimo_importo": 0.2534,
    "fondamentali": {
     "pe": 41.3,
-    "pe_atteso": 38.0,
+    "pe_atteso": 38.8,
     "payout": 222,
     "cap_mld": 53.1,
     "settore": "Immobiliare",
@@ -3179,7 +3179,7 @@
    "ultimo_stacco": "20/04/2026",
    "ultimo_importo": 0.585,
    "fondamentali": {
-    "pe": 17.3,
+    "pe": 18.0,
     "pe_atteso": 14.1,
     "payout": 69,
     "cap_mld": 4.7,
@@ -4422,7 +4422,7 @@
    "ultimo_importo": 1.4,
    "fondamentali": {
     "pe": 16.8,
-    "pe_atteso": 15.9,
+    "pe_atteso": 15.8,
     "payout": 60,
     "cap_mld": 10.8,
     "settore": "Beni di consumo ciclici",
@@ -6248,8 +6248,8 @@
    "ultimo_stacco": "05/05/2026",
    "ultimo_importo": 4.0,
    "fondamentali": {
-    "pe": 32.1,
-    "pe_atteso": 21.8,
+    "pe": 32.5,
+    "pe_atteso": 21.7,
     "payout": 75,
     "cap_mld": 78.7,
     "settore": "Sanità",
@@ -8063,8 +8063,8 @@
    "ultimo_stacco": "23/11/2026",
    "ultimo_importo": 0.43,
    "fondamentali": {
-    "pe": 7.8,
-    "pe_atteso": 12.6,
+    "pe": 7.0,
+    "pe_atteso": 12.3,
     "payout": 26,
     "cap_mld": 38.4,
     "settore": "Industria",
@@ -9233,7 +9233,7 @@
    "ultimo_stacco": "18/05/2026",
    "ultimo_importo": 1.64,
    "fondamentali": {
-    "pe": 15.1,
+    "pe": 14.8,
     "pe_atteso": 12.9,
     "payout": 56,
     "cap_mld": 66.6,
@@ -9720,7 +9720,7 @@
      66.55,
      66.665,
      66.786,
-     66.911,
+     66.912,
      67.028,
      67.145,
      67.269,
@@ -9817,7 +9817,7 @@
    "ultimo_stacco": "23/11/2026",
    "ultimo_importo": 3.0034,
    "fondamentali": {
-    "pe": 10.1,
+    "pe": 10.3,
     "pe_atteso": 8.8,
     "payout": 42,
     "cap_mld": 116.6,
@@ -10402,7 +10402,7 @@
    "ultimo_stacco": "20/04/2026",
    "ultimo_importo": 3.615,
    "fondamentali": {
-    "pe": 40.5,
+    "pe": 39.4,
     "pe_atteso": 33.8,
     "payout": 38,
     "cap_mld": 65.7,
@@ -11571,8 +11571,8 @@
     "ultimo_stacco": null,
     "ultimo_importo": null,
     "fondamentali": {
-     "pe": 117.1,
-     "pe_atteso": 69.3,
+     "pe": 119.4,
+     "pe_atteso": 69.9,
      "payout": null,
      "cap_mld": 396.5,
      "settore": "Tecnologia",
@@ -12929,7 +12929,7 @@
      ],
      "prezzi": [
       551.741,
-      575.145,
+      575.144,
       579.382,
       547.467,
       540.441,
@@ -13331,8 +13331,8 @@
     "ultimo_stacco": "21/09/2026",
     "ultimo_importo": 0.4855,
     "fondamentali": {
-     "pe": 21.3,
-     "pe_atteso": 17.5,
+     "pe": 20.6,
+     "pe_atteso": 17.6,
      "payout": 7,
      "cap_mld": 1479.2,
      "settore": "Comunicazioni",
@@ -16872,7 +16872,7 @@
     "ultimo_stacco": "23/11/2026",
     "ultimo_importo": 3.0034,
     "fondamentali": {
-     "pe": 10.1,
+     "pe": 10.3,
      "pe_atteso": 8.8,
      "payout": 42,
      "cap_mld": 116.6,
@@ -17460,7 +17460,7 @@
     "ultimo_stacco": "09/10/2026",
     "ultimo_importo": 0.6548,
     "fondamentali": {
-     "pe": 12.3,
+     "pe": 12.4,
      "pe_atteso": 9.1,
      "payout": 72,
      "cap_mld": 185.7,
@@ -18637,8 +18637,8 @@
     "ultimo_stacco": "23/11/2026",
     "ultimo_importo": 0.43,
     "fondamentali": {
-     "pe": 7.8,
-     "pe_atteso": 12.6,
+     "pe": 7.0,
+     "pe_atteso": 12.3,
      "payout": 26,
      "cap_mld": 38.4,
      "settore": "Industria",
@@ -19228,7 +19228,7 @@
      "pe": 12.0,
      "pe_atteso": 13.1,
      "payout": 71,
-     "cap_mld": 15.7,
+     "cap_mld": 15.8,
      "settore": "Finanza",
      "target": 26.14,
      "upside": 22.7,
