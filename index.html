@@ -104,9 +104,24 @@
   .griglia b{font-size:15px}
   .griglia span{font-size:12px}
 
+  .meter{height:10px;border-radius:5px;background:#eadfcc;overflow:hidden;margin:10px 0 6px}
+  .meter i{display:block;height:100%;background:var(--brown);border-radius:5px}
+  .brow.m{grid-template-columns:50px 1fr 74px}
+  label.f{display:block;font-size:12px;color:var(--ink2);margin:12px 0 4px}
+  .campo{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--axis);border-radius:10px;background:#fffdf8;color:var(--ink)}
+  textarea.campo{min-height:240px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--brown);color:#fff;cursor:pointer;margin:12px 8px 0 0}
+  .btn.sec{background:#eadfcc;color:var(--ink)}
+  .btn:disabled{opacity:.5}
+  .msg{margin:0 0 12px;font-size:14px;padding:10px 12px;border-radius:10px;background:#eadfcc}
+  .msg.err{background:#f3d9d0;color:var(--loss)}
+  .msg.ok{background:#dbe7d3;color:#2f5428}
+  .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .elenco-w{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--grid);font-size:14px}
+  .elenco-w button{border:0;background:transparent;color:var(--loss);font:inherit;font-size:13px;cursor:pointer}
   /* barra di navigazione */
   nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(251,247,240,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
-  nav a{flex:1;max-width:200px;text-align:center;padding:10px 4px;border-radius:12px;font-size:14px;color:var(--ink2);font-weight:600}
+  nav a{flex:1;max-width:200px;text-align:center;padding:10px 2px;border-radius:12px;font-size:13px;color:var(--ink2);font-weight:600}
   nav a.on{background:#eadfcc;color:var(--ink)}
 </style>
 </head>
@@ -116,6 +131,7 @@
   <a href="#/" data-n="home">Dashboard</a>
   <a href="#/dividendi" data-n="div">Dividendi</a>
   <a href="#/watchlist" data-n="watch">Watchlist</a>
+  <a href="#/gestisci" data-n="gestisci">Gestisci</a>
 </nav>
 <div id="tip" class="tip"></div>
 
@@ -392,6 +408,8 @@ function home() {
       ${tile('Prossimo stacco', prossimo ? prossimo.data.slice(0,5) : 'n/d', prossimo ? esc(prossimo.nome) + ' · ' + eur(prossimo.lordo) : '', '', '#/dividendi')}
     </div>
 
+    ${cardObiettivo(false)}
+
     <div class="card"><h2>Dividendi per mese</h2>${grafDiv}<small>Tocca il grafico per il calendario completo.</small></div>
 
     <div class="card"><h2>Rendimento per titolo</h2>${rend}</div>
@@ -460,6 +478,9 @@ function pagDividendi() {
       ${tile('Prossimi 12 mesi', eur(dv.stimato_12m), 'stima lorda')}
       ${tile('Prossimo stacco', dv.futuri[0] ? dv.futuri[0].data : 'n/d', dv.futuri[0] ? esc(dv.futuri[0].nome) : '')}
     </div>
+    ${cardObiettivo(true)}
+    <div class="card"><h2>Mese per mese verso l\u2019obiettivo</h2>
+      <small>Netto stimato dei prossimi 12 mesi. La linea azzurra \u00e8 l\u2019obiettivo mensile.</small>${barreMesiObiettivo()}</div>
     <div class="card">
       <div class="seg"><button data-p="12" class="${periodoDiv === '12' ? 'on' : ''}">12 + 12 mesi</button><button data-p="tutto" class="${periodoDiv === 'tutto' ? 'on' : ''}">Tutto lo storico</button></div>
       ${colonne(chiavi, inc, stim, false)}
@@ -575,27 +596,80 @@ function dettaglio(ticker) {
   attivaLinea(x);
 }
 
+/* ---------- obiettivo dividendi ---------- */
+const ALIQ = 0.26;
+const eur0 = n => num(n, 0) + ' €';
+function datiObiettivo() {
+  const ob = (D.config && D.config.obiettivo_mensile) || 50;
+  const lordoAnno = D.dividendi.stimato_12m, lordoMese = lordoAnno / 12, nettoMese = lordoMese * (1 - ALIQ);
+  return {ob, lordoAnno, lordoMese, nettoMese, pc: Math.min(100, nettoMese / ob * 100),
+          manca: Math.max(0, ob - nettoMese), resa: D.totale.valore ? lordoAnno / D.totale.valore * 100 : 0};
+}
+function cardObiettivo(esteso) {
+  const o = datiObiettivo();
+  let s = `<div class="card"><h2>Obiettivo: ${eur0(o.ob)} al mese di dividendi</h2>
+    <div class="hero" style="font-size:34px">${eur(o.nettoMese)}<span style="font-size:15px;font-weight:600;color:var(--ink2)"> al mese</span></div>
+    <div class="meter" role="img" aria-label="${num(o.pc,0)}% dell’obiettivo"><i style="width:${o.pc.toFixed(1)}%"></i></div>
+    <small>${num(o.pc,0)}% dell’obiettivo · stima netta dopo il 26% di tasse (${eur(o.lordoMese)} lordi al mese)</small>`;
+  if (esteso) {
+    const gapLordoAnno = o.manca * 12 / (1 - ALIQ);
+    s += `<hr>${riga('Ti mancano', eur(o.manca) + ' al mese')}`;
+    if (o.manca > 0) {
+      s += (o.resa > 0 ? riga('Capitale in più al rendimento attuale (' + num(o.resa,1) + '%)', '≈ ' + eur0(gapLordoAnno / (o.resa / 100))) : '')
+        + riga('Capitale in più con titoli al 5%', '≈ ' + eur0(gapLordoAnno / 0.05));
+    } else s += '<p class="tenue">Obiettivo raggiunto sulla base delle stime.</p>';
+    s += '<small>Stime basate sui dividendi dell’ultimo anno, senza nuovi acquisti.</small>';
+  }
+  return s + '</div>';
+}
+function barreMesiObiettivo() {
+  const ob = (D.config && D.config.obiettivo_mensile) || 50, oggi = new Date();
+  const chiavi = serieMesi(new Date(oggi.getFullYear(), oggi.getMonth(), 1), 12);
+  const stim = raggruppaPerMese(D.dividendi.futuri);
+  const netti = chiavi.map(k => (stim[k] || []).reduce((s, e) => s + e.lordo, 0) * (1 - ALIQ));
+  const scala = Math.max(ob, ...netti) * 1.05, goal = ob / scala * 100;
+  return chiavi.map((k, i) => `<div class="brow m" data-tip="${esc(nomeMese(k) + '\n' + eur(netti[i]) + ' netti stimati')}">
+      <span class="bl">${MESI3[+k.slice(5) - 1]} ${k.slice(2, 4)}</span>
+      <span class="bt"><i style="left:0;width:${(netti[i] / scala * 100).toFixed(1)}%"></i><span class="zero" style="left:${goal.toFixed(1)}%;width:2px;background:var(--teal)"></span></span>
+      <b class="bv">${eur(netti[i])}</b></div>`).join('');
+}
+
 /* ---------- pagina: watchlist ---------- */
-function schedaWatch(x) {
+function schedaWatch(x, modo) {
   if (x.errore) return `<div class="card"><b>${esc(x.nome)}</b> <small>${esc(x.ticker)}</small><div class="giu">Dati non disponibili: ${esc(x.errore)}</div></div>`;
   const f = x.fondamentali || {}, p = x.perf || {};
   const usd = x.valuta === 'USD' && x.prezzo_loc != null;
+  const mesi = (x.mesi_stacco || []).map(m => MESI3[m - 1]).join(', ');
+  const colonne = modo === 'div'
+    ? `<div><small>Prezzo</small><b>${eur(x.prezzo)}</b><span class="${cls(x.variazione)}">${pct(x.variazione)} oggi</span>${usd ? `<span class="tenue">${num(x.prezzo_loc)} $</span>` : ''}</div>
+       <div><small>Rendimento</small><b>${num(x.rend_div,1)}%</b><span class="tenue">annuo, lordo</span></div>
+       <div><small>Paga</small><b style="font-size:14px;text-transform:capitalize">${esc(x.frequenza || 'n/d')}</b><span class="tenue">${esc(mesi || '')}</span></div>`
+    : `<div><small>Prezzo</small><b>${eur(x.prezzo)}</b><span class="${cls(x.variazione)}">${pct(x.variazione)} oggi</span>${usd ? `<span class="tenue">${num(x.prezzo_loc)} $</span>` : ''}</div>
+       <div><small>6 mesi</small><b class="${cls(p['6m'])}">${pct(p['6m'],0)}</b><span class="tenue">1 anno ${pct(p['1a'],0)}</span></div>
+       <div><small>Dividendo</small><b>${num(x.rend_div,1)}%</b><span class="tenue">annuo</span></div>`;
+  let extra = '';
+  if (modo === 'div') {
+    const dps = x.dps_12m || 0;
+    const az10 = dps > 0 ? Math.ceil(120 / (1 - ALIQ) / dps) : null;
+    extra = riga('Dividendo per azione (12 mesi)', eur(dps))
+      + riga('Con 1.000 € investiti', '≈ ' + eur(1000 * x.rend_div / 100) + ' lordi all’anno')
+      + (az10 ? riga('Per +10 € al mese netti', azioni(az10) + '<br><small>circa ' + eur0(az10 * x.prezzo) + '</small>') : '')
+      + '<hr>';
+  }
   return `<details class="card wc"><summary>
       <div class="testa"><div><div class="nome" style="font-size:17px">${esc(x.nome)}${x.nuovo ? ' <span class="badge nuovo">NUOVO</span>' : ''}</div>
         <small>${esc(x.ticker)}${usd ? ' · quotato in dollari' : ''}</small></div>${badge(x.verdetto)}</div>
-      <div class="griglia">
-        <div><small>Prezzo</small><b>${eur(x.prezzo)}</b><span class="${cls(x.variazione)}">${pct(x.variazione)} oggi</span>${usd ? `<span class="tenue">${num(x.prezzo_loc)} $</span>` : ''}</div>
-        <div><small>6 mesi</small><b class="${cls(p['6m'])}">${pct(p['6m'],0)}</b><span class="tenue">1 anno ${pct(p['1a'],0)}</span></div>
-        <div><small>Dividendo</small><b>${num(x.rend_div,1)}%</b><span class="tenue">annuo</span></div>
-      </div></summary>
+      <div class="griglia">${colonne}</div></summary>
     <div class="corpo">
       <p class="tenue" style="margin:0 0 8px">${esc(x.nota)}</p>
       ${x.motivo ? `<p style="margin:0 0 8px;font-size:14px"><b>Perché è in lista:</b> ${esc(x.motivo)}</p>` : ''}
+      ${extra}
       ${riga('RSI a 14 giorni', num(x.rsi,0))}
       ${riga('Media 50 / 200 giorni', eur(x.ma50) + ' / ' + (x.ma200 ? eur(x.ma200) : 'n/d'))}
       ${riga('Dal massimo 52 sett.', pct(x.dist_max))}
       ${riga('Volatilità annua', x.volatilita != null ? num(x.volatilita,0) + '%' : 'n/d')}
       ${riga('P/E', f.pe != null ? num(f.pe,1) : 'n/d')}
+      ${riga('Utili distribuiti (payout)', f.payout != null ? f.payout + '%' : 'n/d')}
       ${riga('Target analisti', f.target != null ? eur(f.target) + ' (' + pct(f.upside,0) + ')' : 'n/d')}
       ${riga('Ultimo stacco', x.ultimo_stacco ? x.ultimo_stacco + (x.ultimo_importo ? ' · ' + num(x.ultimo_importo,4) + ' €' : '') : 'n/d')}
       <hr>${(x.motivi || []).map(m => `<div class="motivo">• ${esc(m)}</div>`).join('')}
@@ -604,19 +678,283 @@ function schedaWatch(x) {
 
 function pagWatchlist() {
   const lista = D.watchlist || [];
-  const ai = D.watchlist_ai;
+  const ai = D.watchlist_ai, dv = D.watchlist_dividendi;
+  const usciti = o => o.usciti && o.usciti.length ? `<p class="tenue">Usciti dall’ultimo aggiornamento: ${o.usciti.map(esc).join(', ')}.</p>` : '';
+  const ob = (D.config && D.config.obiettivo_mensile) || 50;
+  const sezDiv = dv && dv.elenco && dv.elenco.length ? `
+    <h3>Dividendi · verso i ${eur0(ob)} al mese</h3>
+    <p class="tenue" style="margin-top:0">Titoli che non hai ancora e che pagano dividendi. A ogni aggiornamento confronto ${dv.monitorati} titoli e tengo i ${dv.elenco.length} con il rendimento più alto, tra il ${num(2.5,1)}% e il 10%: oltre il 10% il dividendo è spesso a rischio.${dv.scartati && dv.scartati.length ? ' Fuori dal range in questo momento: ' + dv.scartati.map(esc).join(', ') + '.' : ''} Aprendo un titolo vedi quante azioni servirebbero per +10 € al mese netti. Chi paga ogni mese rende più regolare l’incasso.</p>
+    ${dv.elenco.map(x => schedaWatch(x, 'div')).join('')}${usciti(dv)}` : '';
   const sezAi = ai && ai.elenco && ai.elenco.length ? `
     <h3>Intelligenza artificiale · si aggiorna da sola</h3>
     <p class="tenue" style="margin-top:0">A ogni aggiornamento confronto ${ai.monitorati} titoli del settore AI, in dollari e in euro, e tengo i ${ai.elenco.length} con la migliore performance a 6 mesi. È un criterio meccanico, non un consiglio: un titolo che è salito molto può anche correggere. I prezzi sono convertiti in euro.</p>
-    ${ai.elenco.map(schedaWatch).join('')}
-    ${ai.usciti && ai.usciti.length ? `<p class="tenue">Usciti dall’ultimo aggiornamento: ${ai.usciti.map(esc).join(', ')}.</p>` : ''}` : '';
+    ${ai.elenco.map(x => schedaWatch(x)).join('')}${usciti(ai)}` : '';
   document.getElementById('app').innerHTML = `
     <h1>Watchlist</h1>
-    <p class="tenue" style="margin-top:-6px">Titoli da tenere d’occhio. Toccane uno per i dettagli. Non sono consigli d’acquisto.</p>
+    <p class="tenue" style="margin-top:-6px">Titoli da tenere d’occhio. Toccane uno per i dettagli. Non sono consigli d’acquisto. Per aggiungere i tuoi vai su <a href="#/gestisci" style="text-decoration:underline">Gestisci</a>.</p>
     <h3>Le mie idee</h3>
-    ${lista.map(schedaWatch).join('') || '<div class="card">Nessun titolo in watchlist.</div>'}
+    ${lista.map(x => schedaWatch(x)).join('') || '<div class="card">Nessun titolo in watchlist.</div>'}
+    ${sezDiv}
     ${sezAi}
-    <p><small>Aggiornato: ${esc(D.aggiornato)}. Per cambiare le liste modifica WATCHLIST e AI_UNIVERSO in aggiorna.py.</small></p>`;
+    <p><small>Aggiornato: ${esc(D.aggiornato)}.</small></p>`;
+}
+
+/* ---------- pagina: gestisci (aggiunge operazioni e titoli salvandoli su GitHub) ---------- */
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+const deb64 = s => decodeURIComponent(escape(atob(s.replace(/\s/g, ''))));
+const r2 = n => Math.round(n * 100) / 100;
+const oggiISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let tipoOp = 'acquisto';
+
+function repoInfo() {
+  let s = null;
+  try { s = JSON.parse(lsGet('gh_repo') || 'null'); } catch (e) {}
+  if (s && s.owner && s.repo) return s;
+  const m = location.hostname.match(/^(.+)\.github\.io$/);
+  return m ? {owner: m[1], repo: location.pathname.split('/')[1] || ''} : {owner: '', repo: ''};
+}
+async function gh(percorso, opz) {
+  const tok = lsGet('gh_token'), ri = repoInfo();
+  if (!tok) throw new Error('Prima salva il token GitHub nella sezione “Collegamento”.');
+  if (!ri.owner || !ri.repo) throw new Error('Indica proprietario e nome del repository nella sezione “Collegamento”.');
+  return fetch(`https://api.github.com/repos/${ri.owner}/${ri.repo}${percorso}`, Object.assign({cache: 'no-store'}, opz, {
+    headers: {Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'}
+  }));
+}
+async function ghLeggi() {
+  const r = await gh('/contents/portafoglio.json?ref=main');
+  if (r.status === 404) return {cfg: null, sha: null};
+  if (r.status === 401 || r.status === 403) throw new Error('Token non valido o senza permesso di lettura.');
+  if (!r.ok) throw new Error('GitHub ha risposto con errore ' + r.status + '.');
+  const j = await r.json();
+  return {cfg: JSON.parse(deb64(j.content)), sha: j.sha};
+}
+async function ghScrivi(cfg, sha, messaggio) {
+  const corpo = {message: messaggio, content: b64(JSON.stringify(cfg, null, 1)), branch: 'main'};
+  if (sha) corpo.sha = sha;
+  const r = await gh('/contents/portafoglio.json', {method: 'PUT', body: JSON.stringify(corpo)});
+  if (r.status === 401 || r.status === 403) throw new Error('Il token non può scrivere: servono i permessi “Contents: Read and write”.');
+  if (r.status === 404) throw new Error('Repository non trovato: controlla proprietario e nome in “Collegamento”.');
+  if (r.status === 409 || r.status === 422) { const e = new Error('conflitto'); e.conflitto = true; throw e; }
+  if (!r.ok) throw new Error('GitHub ha risposto con errore ' + r.status + '.');
+}
+function messaggio(testo, tipo) {
+  const el = document.getElementById('stato'); if (!el) return;
+  el.className = 'msg ' + (tipo || ''); el.textContent = testo; el.style.display = testo ? '' : 'none';
+  if (testo) el.scrollIntoView({block: 'nearest'});
+}
+async function salvaConfig(modifica, descrizione) {
+  messaggio('Salvataggio in corso...');
+  for (let tent = 0; tent < 2; tent++) {
+    try {
+      const lettura = await ghLeggi();
+      const cfg = lettura.cfg || JSON.parse(JSON.stringify(D.config));
+      modifica(cfg);
+      await ghScrivi(cfg, lettura.sha, descrizione);
+      D.config = cfg;
+      messaggio('Salvato. GitHub ora aggiorna i dati: ci vogliono circa 3-5 minuti, poi ricarica la pagina.', 'ok');
+      attendiAggiornamento();
+      return true;
+    } catch (e) {
+      if (e.conflitto && tent === 0) continue;
+      messaggio(e.message, 'err'); return false;
+    }
+  }
+  return false;
+}
+let attesa = null;
+function attendiAggiornamento() {
+  const prima = D.aggiornato; let giri = 0;
+  clearInterval(attesa);
+  attesa = setInterval(async () => {
+    giri++;
+    try {
+      const d = await (await fetch('dati.json?t=' + Date.now())).json();
+      if (d.aggiornato !== prima) { D = d; clearInterval(attesa); messaggio('Dati aggiornati: ora vedi le modifiche in tutte le pagine.', 'ok'); }
+    } catch (e) {}
+    if (giri > 40) clearInterval(attesa);
+  }, 20000);
+}
+
+function applicaAcquisto(cfg, v) {
+  let t = cfg.portafoglio.find(x => x.ticker === v.ticker);
+  if (!t) { t = {nome: v.nome, ticker: v.ticker, carico: 0, valuta: v.valuta, movimenti: []}; cfg.portafoglio.push(t); }
+  const tot = v.qta + v.gratis;
+  t.movimenti.push({data: v.data, quantita: tot, costo: r2(v.importo)});
+  t.carico = r2(t.carico + v.importo);
+  if (v.blocco) (t.vincoli = t.vincoli || []).push({quantita: tot, fino_al: v.blocco});
+}
+function applicaVendita(cfg, v) {
+  const t = cfg.portafoglio.find(x => x.ticker === v.ticker);
+  if (!t) throw new Error('Titolo non trovato nel portafoglio.');
+  const oggi = oggiISO();
+  const possedute = t.movimenti.filter(m => m.data <= oggi).reduce((s, m) => s + m.quantita, 0);
+  if (v.qta > possedute) throw new Error('Ne hai solo ' + possedute + ' in portafoglio, non puoi venderne ' + v.qta + '.');
+  t.carico = r2(t.carico * (possedute - v.qta) / possedute);
+  t.movimenti.push({data: v.data, quantita: -v.qta});
+}
+
+function pagGestisci() {
+  const tok = !!lsGet('gh_token'), ri = repoInfo();
+  const titoli = (D.config && D.config.portafoglio) || [];
+  const wl = (D.config && D.config.watchlist) || [];
+  const ob = (D.config && D.config.obiettivo_mensile) || 50;
+  const opzioni = titoli.map(t => `<option value="${esc(t.ticker)}">${esc(t.nome)} (${esc(t.ticker)})</option>`).join('');
+  document.getElementById('app').innerHTML = `
+    <h1>Gestisci</h1>
+    <div id="stato" class="msg" style="display:none"></div>
+
+    <div class="card"><h2>Collegamento a GitHub</h2>
+      <p class="tenue" style="margin:0">${tok ? '✓ Token salvato su questo telefono.' : 'Serve una volta sola: permette alla pagina di salvare le modifiche nel tuo repository.'}</p>
+      <div class="due"><div><label class="f" for="c_owner">Proprietario</label><input class="campo" id="c_owner" value="${esc(ri.owner)}" autocapitalize="none"></div>
+        <div><label class="f" for="c_repo">Repository</label><input class="campo" id="c_repo" value="${esc(ri.repo)}" autocapitalize="none"></div></div>
+      <label class="f" for="c_tok">Token GitHub</label>
+      <input class="campo" id="c_tok" type="password" placeholder="${tok ? '•••••••• (già salvato)' : 'incolla qui il token'}" autocapitalize="none" autocomplete="off">
+      <button class="btn" id="b_tok">Salva</button><button class="btn sec" id="b_ver">Verifica</button>${tok ? '<button class="btn sec" id="b_del">Rimuovi token</button>' : ''}
+      <details><summary>Come creo il token?</summary>
+        <div class="el">1. Su github.com (da Safari, in versione desktop) vai in <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</div>
+        <div class="el">2. Dai un nome (per esempio “portafoglio”) e scegli una scadenza.</div>
+        <div class="el">3. In <b>Repository access</b> scegli <b>Only select repositories</b> e seleziona solo questo repository.</div>
+        <div class="el">4. In <b>Permissions</b> → <b>Repository permissions</b> imposta <b>Contents</b> su <b>Read and write</b>.</div>
+        <div class="el">5. Tocca <b>Generate token</b>, copia il codice e incollalo qui sopra. Il token resta solo su questo telefono; se lo perdi puoi revocarlo da GitHub.</div>
+      </details>
+    </div>
+
+    <div class="card"><h2>Aggiungi un’operazione</h2>
+      <div class="seg"><button data-t="acquisto" class="${tipoOp === 'acquisto' ? 'on' : ''}">Acquisto</button><button data-t="vendita" class="${tipoOp === 'vendita' ? 'on' : ''}">Vendita</button></div>
+      <label class="f" for="o_tit">Titolo</label>
+      <select class="campo" id="o_tit">${opzioni}<option value="__nuovo">+ Nuovo titolo...</option></select>
+      <div id="g_nuovo" style="display:none">
+        <div class="due"><div><label class="f" for="o_nome">Nome</label><input class="campo" id="o_nome" placeholder="Enel"></div>
+          <div><label class="f" for="o_tick">Codice Yahoo</label><input class="campo" id="o_tick" placeholder="ENEL.MI" autocapitalize="characters"></div></div>
+        <label class="f" for="o_val">Valuta di quotazione</label>
+        <select class="campo" id="o_val"><option value="EUR">Euro (EUR)</option><option value="USD">Dollari (USD)</option></select>
+        <small>Codici: Milano .MI (ENEL.MI), Parigi .PA, Francoforte .DE; titoli USA senza suffisso (KO).</small>
+      </div>
+      <div class="due"><div><label class="f" for="o_data">Data</label><input class="campo" id="o_data" type="date" value="${oggiISO()}"></div>
+        <div><label class="f" for="o_qta" id="l_qta">Azioni acquistate</label><input class="campo" id="o_qta" type="number" inputmode="decimal" min="0" step="1" placeholder="10"></div></div>
+      <div id="g_acq">
+        <label class="f" for="o_imp">Importo totale pagato in euro, commissioni incluse</label>
+        <input class="campo" id="o_imp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="94,33">
+        <div class="due"><div><label class="f" for="o_gra">Azioni gratuite (se ci sono)</label><input class="campo" id="o_gra" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></div>
+          <div><label class="f" for="o_blo">Bloccate fino al (se PEE)</label><input class="campo" id="o_blo" type="date"></div></div>
+        <small id="o_anteprima"></small>
+      </div>
+      <button class="btn" id="b_op">Salva operazione</button>
+      <p class="tenue" style="margin:10px 0 0">Per una vendita il carico si riduce in proporzione al prezzo medio. Una data futura vale come ordine prenotato: conta solo da quel giorno.</p>
+    </div>
+
+    <div class="card"><h2>Obiettivo mensile di dividendi</h2>
+      <label class="f" for="ob_val">Euro netti al mese</label>
+      <input class="campo" id="ob_val" type="number" inputmode="decimal" min="0" step="1" value="${esc(ob)}">
+      <button class="btn" id="b_ob">Salva obiettivo</button>
+    </div>
+
+    <div class="card"><h2>Le mie idee in watchlist</h2>
+      ${wl.map(w => `<div class="elenco-w"><span><b>${esc(w.nome)}</b> <small>${esc(w.ticker)}</small></span><button data-rm="${esc(w.ticker)}">Rimuovi</button></div>`).join('') || '<small>Nessun titolo.</small>'}
+      <div class="due"><div><label class="f" for="w_nome">Nome</label><input class="campo" id="w_nome" placeholder="Enel"></div>
+        <div><label class="f" for="w_tick">Codice Yahoo</label><input class="campo" id="w_tick" placeholder="ENEL.MI" autocapitalize="characters"></div></div>
+      <label class="f" for="w_val">Valuta</label>
+      <select class="campo" id="w_val"><option value="EUR">Euro (EUR)</option><option value="USD">Dollari (USD)</option></select>
+      <label class="f" for="w_nota">Nota (facoltativa)</label><input class="campo" id="w_nota" placeholder="Perché lo segui">
+      <button class="btn" id="b_wl">Aggiungi alla watchlist</button>
+    </div>
+
+    <details class="card"><summary style="margin:0">Avanzate: modifica tutto il file</summary>
+      <p class="tenue">Qui puoi correggere qualunque dato (per esempio un’operazione sbagliata). Attenzione a non rompere il formato.</p>
+      <textarea class="campo" id="a_json" spellcheck="false"></textarea>
+      <button class="btn sec" id="b_carica">Carica da GitHub</button><button class="btn" id="b_salva_json">Salva</button>
+    </details>`;
+
+  document.getElementById('a_json').value = JSON.stringify(D.config || {}, null, 1);
+  const $ = id => document.getElementById(id);
+
+  // collegamento
+  $('b_tok').onclick = () => {
+    const t = $('c_tok').value.trim();
+    if (t) lsSet('gh_token', t);
+    lsSet('gh_repo', JSON.stringify({owner: $('c_owner').value.trim(), repo: $('c_repo').value.trim()}));
+    pagGestisci(); messaggio('Salvato su questo telefono.', 'ok');
+  };
+  $('b_ver').onclick = async () => {
+    lsSet('gh_repo', JSON.stringify({owner: $('c_owner').value.trim(), repo: $('c_repo').value.trim()}));
+    const t = $('c_tok').value.trim(); if (t) lsSet('gh_token', t);
+    try {
+      const r = await gh('');
+      if (r.ok) messaggio('Collegamento riuscito. Il permesso di scrittura si verifica al primo salvataggio.', 'ok');
+      else messaggio(r.status === 401 ? 'Token non valido.' : r.status === 404 ? 'Repository non trovato, oppure il token non lo vede.' : 'GitHub ha risposto con errore ' + r.status + '.', 'err');
+    } catch (e) { messaggio(e.message, 'err'); }
+  };
+  if ($('b_del')) $('b_del').onclick = () => { lsSet('gh_token', null); pagGestisci(); messaggio('Token rimosso da questo telefono.', 'ok'); };
+
+  // operazione
+  const anteprima = () => {
+    const q = (+$('o_qta').value || 0) + (+$('o_gra').value || 0), imp = +$('o_imp').value || 0;
+    $('o_anteprima').textContent = tipoOp === 'acquisto' && q > 0 && imp > 0 ? 'Prezzo medio per azione: ' + eur(imp / q) : '';
+  };
+  const aggiorna = () => {
+    const nuovo = $('o_tit').value === '__nuovo';
+    $('g_nuovo').style.display = nuovo ? '' : 'none';
+    $('g_acq').style.display = tipoOp === 'acquisto' ? '' : 'none';
+    $('l_qta').textContent = tipoOp === 'acquisto' ? 'Azioni acquistate' : 'Azioni vendute';
+    $('b_op').textContent = tipoOp === 'acquisto' ? 'Salva acquisto' : 'Salva vendita';
+    anteprima();
+  };
+  document.querySelectorAll('.seg button[data-t]').forEach(b => b.onclick = () => {
+    tipoOp = b.dataset.t;
+    document.querySelectorAll('.seg button[data-t]').forEach(x => x.classList.toggle('on', x === b));
+    if (tipoOp === 'vendita' && $('o_tit').value === '__nuovo' && titoli.length) $('o_tit').value = titoli[0].ticker;
+    aggiorna();
+  });
+  ['o_tit', 'o_qta', 'o_imp', 'o_gra'].forEach(id => $(id).addEventListener('input', aggiorna));
+  if (!titoli.length) $('o_tit').value = '__nuovo';
+  aggiorna();
+  $('b_op').onclick = async () => {
+    const nuovo = $('o_tit').value === '__nuovo';
+    const v = {ticker: nuovo ? $('o_tick').value.trim() : $('o_tit').value, nome: $('o_nome').value.trim(),
+      valuta: $('o_val').value, data: $('o_data').value, qta: +$('o_qta').value,
+      importo: +$('o_imp').value, gratis: +$('o_gra').value || 0, blocco: $('o_blo').value};
+    if (!v.data) return messaggio('Indica la data.', 'err');
+    if (!(v.qta > 0)) return messaggio('Indica quante azioni.', 'err');
+    if (tipoOp === 'acquisto') {
+      if (nuovo && (!v.nome || !v.ticker)) return messaggio('Per un titolo nuovo servono nome e codice Yahoo.', 'err');
+      if (!(v.importo > 0)) return messaggio('Indica l’importo totale pagato.', 'err');
+      if (await salvaConfig(c => applicaAcquisto(c, v), `Acquisto ${v.qta + v.gratis} ${v.ticker}`)) { $('o_qta').value = ''; $('o_imp').value = ''; $('o_gra').value = ''; anteprima(); }
+    } else {
+      if (nuovo) return messaggio('Scegli il titolo che vendi.', 'err');
+      if (await salvaConfig(c => applicaVendita(c, v), `Vendita ${v.qta} ${v.ticker}`)) { $('o_qta').value = ''; }
+    }
+  };
+
+  // obiettivo e watchlist
+  $('b_ob').onclick = () => {
+    const n = +$('ob_val').value;
+    if (!(n > 0)) return messaggio('Indica un importo maggiore di zero.', 'err');
+    salvaConfig(c => { c.obiettivo_mensile = n; }, 'Obiettivo mensile ' + n);
+  };
+  $('b_wl').onclick = () => {
+    const w = {nome: $('w_nome').value.trim(), ticker: $('w_tick').value.trim(), valuta: $('w_val').value, nota: $('w_nota').value.trim()};
+    if (!w.nome || !w.ticker) return messaggio('Servono nome e codice Yahoo.', 'err');
+    salvaConfig(c => { c.watchlist = (c.watchlist || []).filter(x => x.ticker !== w.ticker); c.watchlist.push(w); }, 'Watchlist: aggiunto ' + w.ticker);
+  };
+  document.querySelectorAll('button[data-rm]').forEach(b => b.onclick = () => {
+    salvaConfig(c => { c.watchlist = (c.watchlist || []).filter(x => x.ticker !== b.dataset.rm); }, 'Watchlist: rimosso ' + b.dataset.rm)
+      .then(ok => { if (ok) pagGestisci(); });
+  });
+
+  // avanzate
+  $('b_carica').onclick = async () => {
+    try { const l = await ghLeggi(); $('a_json').value = JSON.stringify(l.cfg || D.config, null, 1); messaggio(l.cfg ? 'Caricato da GitHub.' : 'Su GitHub il file non c’è ancora: mostro la configurazione attuale.', 'ok'); }
+    catch (e) { messaggio(e.message, 'err'); }
+  };
+  $('b_salva_json').onclick = () => {
+    let nuova;
+    try { nuova = JSON.parse($('a_json').value); } catch (e) { return messaggio('Il testo non è un JSON valido: ' + e.message, 'err'); }
+    if (!Array.isArray(nuova.portafoglio) || !Array.isArray(nuova.watchlist)) return messaggio('Mancano “portafoglio” o “watchlist”.', 'err');
+    salvaConfig(c => { Object.keys(c).forEach(k => delete c[k]); Object.assign(c, nuova); }, 'Modifica manuale del portafoglio');
+  };
 }
 
 /* ---------- navigazione ---------- */
@@ -627,6 +965,7 @@ function mostra() {
   if (h.indexOf('#/t/') === 0) dettaglio(decodeURIComponent(h.slice(4)));
   else if (h === '#/dividendi') { sezione = 'div'; pagDividendi(); }
   else if (h === '#/watchlist') { sezione = 'watch'; pagWatchlist(); }
+  else if (h === '#/gestisci') { sezione = 'gestisci'; pagGestisci(); }
   else home();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.n === sezione));
   nascondiTip();

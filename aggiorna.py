@@ -18,7 +18,7 @@ import yfinance as yf
 #                in quel caso indica anche il "costo" dell'ordine.
 #   vincoli    = (facoltativo) azioni bloccate fino a una certa data, es. titoli PEE
 # ----------------------------------------------------------------------------
-PORTAFOGLIO = [
+PORTAFOGLIO_BASE = [
     {"nome": "Mondadori", "ticker": "MN.MI", "carico": 92.40, "valuta": "EUR",
      "movimenti": [{"data": "2026-08-13", "quantita": 40}]},
     {"nome": "Bending Spoons", "ticker": "BSP", "carico": 345.72, "valuta": "USD",
@@ -55,7 +55,7 @@ PORTAFOGLIO = [
 # WATCHLIST: titoli da tenere d'occhio. Per aggiungerne uno basta una riga.
 #   nota = perche' e' in lista
 # ----------------------------------------------------------------------------
-WATCHLIST = [
+WATCHLIST_BASE = [
     {"nome": "Enel", "ticker": "ENEL.MI", "valuta": "EUR",
      "nota": "Utility con profilo difensivo e dividendo ricorrente: nel portafoglio hai solo Terna."},
     {"nome": "Eni", "ticker": "ENI.MI", "valuta": "EUR",
@@ -82,6 +82,7 @@ WATCHLIST = [
 # una riga: valuta USD per i titoli quotati negli Stati Uniti, EUR per quelli europei.
 # ----------------------------------------------------------------------------
 N_AI = 6
+OBIETTIVO_BASE = 50   # euro netti al mese di dividendi
 AI_UNIVERSO = [
     {"nome": "NVIDIA", "ticker": "NVDA", "valuta": "USD", "nota": "Chip e acceleratori per l'AI: il fornitore di riferimento dei data center."},
     {"nome": "Microsoft", "ticker": "MSFT", "valuta": "USD", "nota": "Cloud Azure e partnership con OpenAI."},
@@ -101,6 +102,40 @@ AI_UNIVERSO = [
     {"nome": "Infineon", "ticker": "IFX.DE", "valuta": "EUR", "nota": "Semiconduttori di potenza per i data center (quotata in euro)."},
 ]
 
+# ----------------------------------------------------------------------------
+# WATCHLIST DIVIDENDI, AGGIORNATA IN AUTOMATICO
+# Tra questi titoli (che non hai gia' in portafoglio) tiene i N_DIV con il
+# rendimento da dividendo piu' alto, ma solo tra il 2,5% e il 10%: oltre il 10% il
+# dividendo e' spesso a rischio e il titolo viene scartato.
+# ----------------------------------------------------------------------------
+N_DIV = 8
+DIV_MIN, DIV_MAX = 2.5, 10.0
+DIV_UNIVERSO = [
+    {"nome": "Enel", "ticker": "ENEL.MI", "valuta": "EUR", "nota": "Utility italiana, dividendo ricorrente."},
+    {"nome": "Eni", "ticker": "ENI.MI", "valuta": "EUR", "nota": "Energia: dividendo alto ma legato al petrolio."},
+    {"nome": "Snam", "ticker": "SRG.MI", "valuta": "EUR", "nota": "Infrastrutture del gas, titolo da dividendo."},
+    {"nome": "Italgas", "ticker": "IG.MI", "valuta": "EUR", "nota": "Distribuzione del gas, attivita' regolata."},
+    {"nome": "A2A", "ticker": "A2A.MI", "valuta": "EUR", "nota": "Multiutility lombarda."},
+    {"nome": "Hera", "ticker": "HER.MI", "valuta": "EUR", "nota": "Multiutility dell'Emilia-Romagna."},
+    {"nome": "Poste Italiane", "ticker": "PST.MI", "valuta": "EUR", "nota": "Servizi postali, finanziari e assicurativi."},
+    {"nome": "Generali", "ticker": "G.MI", "valuta": "EUR", "nota": "Assicurazioni, dividendo ricorrente."},
+    {"nome": "UniCredit", "ticker": "UCG.MI", "valuta": "EUR", "nota": "Banca, dividendo e riacquisto di azioni proprie."},
+    {"nome": "Banco BPM", "ticker": "BAMI.MI", "valuta": "EUR", "nota": "Banca italiana con dividendo alto."},
+    {"nome": "BPER Banca", "ticker": "BPE.MI", "valuta": "EUR", "nota": "Banca italiana con dividendo alto."},
+    {"nome": "Banca Mediolanum", "ticker": "BMED.MI", "valuta": "EUR", "nota": "Banca e risparmio gestito."},
+    {"nome": "Azimut", "ticker": "AZM.MI", "valuta": "EUR", "nota": "Gestione del risparmio, dividendo alto."},
+    {"nome": "Allianz", "ticker": "ALV.DE", "valuta": "EUR", "nota": "Assicurazioni tedesche, titolo da dividendo."},
+    {"nome": "TotalEnergies", "ticker": "TTE.PA", "valuta": "EUR", "nota": "Energia francese con dividendo trimestrale."},
+    {"nome": "Coca-Cola", "ticker": "KO", "valuta": "USD", "nota": "Dividendo in crescita da decenni."},
+    {"nome": "PepsiCo", "ticker": "PEP", "valuta": "USD", "nota": "Bevande e snack, dividendo trimestrale."},
+    {"nome": "Johnson & Johnson", "ticker": "JNJ", "valuta": "USD", "nota": "Sanita', dividendo in crescita da decenni."},
+    {"nome": "Verizon", "ticker": "VZ", "valuta": "USD", "nota": "Telecomunicazioni USA, dividendo alto."},
+    {"nome": "AT&T", "ticker": "T", "valuta": "USD", "nota": "Telecomunicazioni USA."},
+    {"nome": "STAG Industrial", "ticker": "STAG", "valuta": "USD", "nota": "Immobili logistici: paga ogni mese, come Realty Income."},
+    {"nome": "Agree Realty", "ticker": "ADC", "valuta": "USD", "nota": "Immobili commerciali: paga ogni mese."},
+    {"nome": "Main Street Capital", "ticker": "MAIN", "valuta": "USD", "nota": "Finanziamento alle piccole imprese: paga ogni mese."},
+]
+
 SOGLIA_DIVIDENDO_ALTO = 6.0   # rendimento annuo in % considerato alto
 ALIQUOTA_STIMATA = 0.26       # trattenuta stimata sui dividendi (solo per la stima del netto)
 
@@ -117,6 +152,18 @@ SETTORI = {
     "Real Estate": "Immobiliare",
     "Basic Materials": "Materiali di base",
 }
+
+
+def carica_config():
+    """Legge portafoglio.json (modificabile dalla pagina); se manca usa gli elenchi qui sopra."""
+    try:
+        with open("portafoglio.json", encoding="utf-8") as f:
+            c = json.load(f)
+    except Exception:
+        c = {}
+    return (c.get("portafoglio", PORTAFOGLIO_BASE),
+            c.get("watchlist", WATCHLIST_BASE),
+            float(c.get("obiettivo_mensile", OBIETTIVO_BASE)))
 
 
 def data(s):
@@ -359,56 +406,77 @@ def analizza(t, fx):
     return out
 
 
+def dettagli_dividendi(div, cambio):
+    """Quanto paga di dividendo in un anno, quante volte e in quali mesi."""
+    recenti = div[div.index > pd.Timestamp.now() - pd.Timedelta(days=365)] if len(div) else div
+    n = len(recenti)
+    freq = ("mensile" if n >= 10 else "piu' volte l'anno" if n >= 5 else "trimestrale" if n >= 3
+            else "semestrale" if n == 2 else "annuale" if n == 1 else "nessuno")
+    return {
+        "dps_12m": round(float(recenti.sum()) / cambio, 4) if n else 0.0,
+        "n_pagamenti": n,
+        "mesi_stacco": sorted({d.month for d in recenti.index}) if n else [],
+        "frequenza": freq,
+    }
+
+
 def analizza_watch(t, fx, con_fond=True):
     tk = yf.Ticker(t["ticker"])
     chiusure = scarica_prezzi(tk)
     cambio = fx if t["valuta"] == "USD" else 1.0
-    base = indicatori(tk, chiusure, cambio, leggi_dividendi(tk), con_fond)
+    div = leggi_dividendi(tk)
+    base = indicatori(tk, chiusure, cambio, div, con_fond)
+    base.update(dettagli_dividendi(div, cambio))
     base.update({"nome": t["nome"], "ticker": t["ticker"], "nota": t.get("nota", ""),
                  "valuta": t["valuta"], "prezzo_loc": round(base["prezzo"] * cambio, 2)})
     return base
 
 
-def ai_precedente():
-    """Titoli AI mostrati all'aggiornamento precedente (per segnalare entrate e uscite)."""
+def elenco_precedente(chiave):
+    """Titoli mostrati all'aggiornamento precedente (per segnalare entrate e uscite)."""
     try:
         with open("dati.json", encoding="utf-8") as f:
-            vecchio = json.load(f).get("watchlist_ai", {}).get("elenco", [])
+            vecchio = json.load(f).get(chiave, {}).get("elenco", [])
         return {x["ticker"]: x["nome"] for x in vecchio}
     except Exception:
         return {}
 
 
-def seleziona_ai(fx):
-    candidati = []
-    for t in AI_UNIVERSO:
+def seleziona(universo, n, chiave, punteggio, descrivi, fx, ammesso=None, escludi=()):
+    """Analizza tutto l'universo e tiene i primi n per punteggio."""
+    candidati, scartati = [], []
+    for t in universo:
+        if t["ticker"] in escludi:
+            continue
         try:
             if t["valuta"] == "USD" and not fx:
                 raise ValueError("cambio euro-dollaro non disponibile")
             r = analizza_watch(t, fx, con_fond=False)
-            p6 = r["perf"].get("6m")
-            candidati.append((p6 if p6 is not None else -999.0, t))
         except Exception as e:
-            print(f"ERRORE AI su {t['nome']} ({t['ticker']}): {e}")
+            print(f"ERRORE su {t['nome']} ({t['ticker']}): {e}")
+            continue
+        if ammesso and not ammesso(r):
+            scartati.append(r["nome"])
+            continue
+        candidati.append((punteggio(r), t))
     candidati.sort(key=lambda c: c[0], reverse=True)
 
-    precedente = ai_precedente()
+    precedente = elenco_precedente(chiave)
     elenco = []
-    for pos, (p6, t) in enumerate(candidati[:N_AI], 1):
+    for pos, (p, t) in enumerate(candidati[:n], 1):
         try:
             r = analizza_watch(t, fx)
         except Exception as e:
             r = {"nome": t["nome"], "ticker": t["ticker"], "nota": t.get("nota", ""), "errore": str(e)}
         r["posizione"] = pos
-        r["motivo"] = (f"{pos}° su {len(candidati)} titoli AI per performance a 6 mesi "
-                       f"({p6:+.1f}%)" if p6 > -999 else f"{pos}° su {len(candidati)} titoli AI")
+        r["motivo"] = descrivi(pos, len(candidati), p)
         # "nuovo" solo se c'e' un elenco precedente con cui confrontare
         r["nuovo"] = bool(precedente) and t["ticker"] not in precedente
         elenco.append(r)
-
     attuali = {x["ticker"] for x in elenco}
     usciti = [nome for tk, nome in precedente.items() if tk not in attuali]
-    return {"elenco": elenco, "usciti": usciti, "monitorati": len(candidati), "criterio": "performance a 6 mesi"}
+    return {"elenco": elenco, "usciti": usciti, "monitorati": len(candidati) + len(scartati),
+            "scartati": scartati}
 
 
 def riepilogo_dividendi(ok):
@@ -437,8 +505,10 @@ def riepilogo_dividendi(ok):
 
 
 def main():
+    portafoglio, watchlist_cfg, obiettivo = carica_config()
+    tutti = portafoglio + watchlist_cfg + AI_UNIVERSO + DIV_UNIVERSO
     fx = None
-    if any(t["valuta"] == "USD" for t in PORTAFOGLIO + WATCHLIST + AI_UNIVERSO):
+    if any(t.get("valuta") == "USD" for t in tutti):
         try:
             fx = cambio_eur_usd()
         except Exception:
@@ -452,14 +522,26 @@ def main():
                     raise ValueError("cambio euro-dollaro non disponibile")
                 risultati.append(funzione(t, fx))
             except Exception as e:
-                print(f"ERRORE su {t['nome']} ({t['ticker']}): {e}")
-                risultati.append({"nome": t["nome"], "ticker": t["ticker"],
+                print(f"ERRORE su {t.get('nome')} ({t.get('ticker')}): {e}")
+                risultati.append({"nome": t.get("nome", "?"), "ticker": t.get("ticker", "?"),
                                   "nota": t.get("nota", ""), "errore": str(e)})
         return risultati
 
-    titoli = esegui(PORTAFOGLIO, analizza)
-    watchlist = esegui(WATCHLIST, analizza_watch)
-    watchlist_ai = seleziona_ai(fx)
+    titoli = esegui(portafoglio, analizza)
+    watchlist = esegui(watchlist_cfg, analizza_watch)
+
+    posseduti = {t.get("ticker") for t in portafoglio}
+    watchlist_ai = seleziona(
+        AI_UNIVERSO, N_AI, "watchlist_ai",
+        punteggio=lambda r: r["perf"].get("6m") if r["perf"].get("6m") is not None else -999.0,
+        descrivi=lambda pos, tot, p: (f"{pos}\u00b0 su {tot} titoli AI per performance a 6 mesi ({p:+.1f}%)"
+                                      if p > -999 else f"{pos}\u00b0 su {tot} titoli AI"),
+        fx=fx)
+    watchlist_div = seleziona(
+        DIV_UNIVERSO, N_DIV, "watchlist_dividendi",
+        punteggio=lambda r: r["rend_div"],
+        descrivi=lambda pos, tot, p: f"{pos}\u00b0 su {tot} titoli per rendimento da dividendo ({p:.1f}% annuo)",
+        fx=fx, ammesso=lambda r: DIV_MIN <= r["rend_div"] <= DIV_MAX, escludi=posseduti)
 
     ok = [x for x in titoli if "errore" not in x]
     if not ok:
@@ -472,7 +554,7 @@ def main():
         "valore": round(valore, 2),
         "carico": round(carico, 2),
         "guadagno": round(valore - carico, 2),
-        "guadagno_pct": round((valore / carico - 1) * 100, 2),
+        "guadagno_pct": round((valore / carico - 1) * 100, 2) if carico else 0.0,
         "dividendo_annuo": dividendi["stimato_12m"],
         "n_compra": sum(1 for x in ok if x["verdetto"] == "COMPRA"),
         "n_tieni": sum(1 for x in ok if x["verdetto"] == "TIENI"),
@@ -482,11 +564,14 @@ def main():
 
     out = {
         "aggiornato": datetime.now().strftime("%d/%m/%Y %H:%M"),
+        # configurazione in uso: la pagina la usa per creare portafoglio.json la prima volta
+        "config": {"obiettivo_mensile": obiettivo, "portafoglio": portafoglio, "watchlist": watchlist_cfg},
         "totale": totale,
         "dividendi": dividendi,
         "titoli": titoli,
         "watchlist": watchlist,
         "watchlist_ai": watchlist_ai,
+        "watchlist_dividendi": watchlist_div,
     }
     with open("dati.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
