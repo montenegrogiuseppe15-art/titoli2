@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f1e8da">
+<title>Portafoglio</title>
+<style>
+  :root{
+    --bg:#f1e8da; --surf:#fbf7f0; --ink:#3b2c20; --ink2:#7d6a56;
+    --grid:#e9dfcf; --axis:#cdbda5; --line:rgba(59,44,32,.10);
+    --brown:#9a5a1c; --teal:#1590a8; --terra:#c24d2c;
+    --gain:#4a7c3f; --loss:#b5442a; --sand:#e2c98f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 auto;padding:16px 16px 96px;background:var(--bg);color:var(--ink);max-width:640px;line-height:1.35}
+  h1{font-size:22px;margin:4px 0 14px}
+  h2{font-size:15px;margin:0 0 10px;color:var(--ink)}
+  h3{font-size:12px;margin:16px 0 8px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+  a{color:inherit;text-decoration:none}
+  small,.tenue{color:var(--ink2);font-size:12px}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .su{color:var(--gain)}.giu{color:var(--loss)}
+  hr{border:0;border-top:1px solid var(--grid);margin:12px 0}
+  .hero{font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:2px 0 4px}
+  .riga{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+  .riga > span:first-child{color:var(--ink2)}
+  .riga b{text-align:right}
+
+  /* tessere KPI */
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .tiles.tre{grid-template-columns:repeat(3,1fr)}
+  .tile{display:flex;flex-direction:column;gap:2px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .tile b{font-size:18px}
+  .tile span{font-size:12px;color:var(--ink2)}
+  a.tile:active{background:#f4ecdf}
+  .card .tile{background:#f6efe3}
+
+  /* badge e segnali */
+  .badge{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+  .COMPRA{background:var(--gain);color:#fff}
+  .TIENI{background:var(--sand);color:var(--ink)}
+  .VENDI{background:var(--loss);color:#fff}
+  .segm{display:flex;gap:2px;height:28px}
+  .segm div{display:flex;align-items:center;padding-left:8px;font-weight:700;font-size:13px;border-radius:4px;min-width:0}
+  .segm .COMPRA,.segm .VENDI{color:#fff}
+  .legenda{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink2)}
+  .legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#f6efe3;border:1px solid var(--line);font-size:14px;font-weight:600}
+
+  /* barre orizzontali */
+  .brow{display:grid;grid-template-columns:104px 1fr 56px;align-items:center;gap:8px;padding:6px 0}
+  .brow .bl{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow .bv{font-size:13px;text-align:right}
+  .bt{position:relative;height:16px}
+  .bt i{position:absolute;top:0;bottom:0;background:var(--brown);border-radius:0 4px 4px 0}
+  .bt .pos{background:var(--gain);border-radius:0 4px 4px 0}
+  .bt .neg{background:var(--loss);border-radius:4px 0 0 4px}
+  .bt .zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--axis);border-radius:0}
+  .brow:active .bl{text-decoration:underline}
+
+  /* grafici */
+  svg{display:block;width:100%;height:auto}
+  .gtxt{font-size:10px;fill:var(--ink2)}
+  .hit{fill:transparent}
+  .hit:hover{fill:rgba(154,90,28,.08)}
+  .tip{position:fixed;z-index:50;display:none;pointer-events:none;background:var(--ink);color:#fbf7f0;padding:7px 10px;border-radius:10px;font-size:12px;white-space:pre-line;box-shadow:0 4px 14px rgba(59,44,32,.25);max-width:240px}
+  .gauge{position:relative;height:10px;border-radius:5px;margin:10px 0 4px;background:linear-gradient(90deg,var(--gain) 0 30%,var(--sand) 30% 70%,var(--loss) 70% 100%)}
+  .gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+  .scala{display:flex;justify-content:space-between}
+
+  /* testata, pulsanti, liste */
+  .testa{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .nome{font-size:20px;font-weight:700}
+  .indietro{display:inline-block;margin:0 0 12px;color:var(--ink2);font-size:15px}
+  .seg{display:inline-flex;background:#eadfcc;border-radius:10px;padding:3px;margin-bottom:10px}
+  .seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:var(--surf);color:var(--ink);font-weight:700}
+  .mese{display:flex;justify-content:space-between;padding:10px 0 4px;border-bottom:1px solid var(--grid);margin-top:6px}
+  .rdiv{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:7px 0;font-size:14px;align-items:baseline}
+  .rdiv .dt{color:var(--ink2);font-size:12px}
+  .rdiv small{display:block}
+  .motivo{padding:3px 0;font-size:14px}
+  details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:10px}
+  details div.el{padding:3px 0;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th{color:var(--ink2);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--grid)}
+  td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--grid)}
+  th:first-child,td:first-child{text-align:left}
+  .wc{padding:0}
+  .wc summary{list-style:none;margin:0;padding:14px 16px;color:var(--ink);font-size:inherit}
+  .wc summary::-webkit-details-marker{display:none}
+  .wc .corpo{padding:0 16px 14px}
+  .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .griglia div{display:flex;flex-direction:column;gap:1px}
+  .griglia b{font-size:15px}
+  .griglia span{font-size:12px}
+
+  /* barra di navigazione */
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(251,247,240,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:20}
+  nav a{flex:1;max-width:200px;text-align:center;padding:10px 4px;border-radius:12px;font-size:14px;color:var(--ink2);font-weight:600}
+  nav a.on{background:#eadfcc;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">Caricamento...</div>
+<nav id="nav">
+  <a href="#/" data-n="home">Dashboard</a>
+  <a href="#/dividendi" data-n="div">Dividendi</a>
+  <a href="#/watchlist" data-n="watch">Watchlist</a>
+</nav>
+<div id="tip" class="tip"></div>
+
+<script>
+/* ---------- utilita' ---------- */
+const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const MESI3 = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const num = (n, d=2) => {
+  if (n == null) return 'n/d';
+  const s = Math.abs(n).toFixed(d), parti = s.split('.');
+  const intero = parti[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (n < 0 && +s !== 0 ? '-' : '') + intero + (parti[1] ? ',' + parti[1] : '');
+};
+const eur = n => n == null ? 'n/d' : num(n) + ' €';
+const pct = (n, d=1) => n == null ? 'n/d' : (n>0?'+':'') + num(n,d) + '%';
+const cls = n => (n == null || n >= 0) ? 'su' : 'giu';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const azioni = n => n + (n === 1 ? ' azione' : ' azioni');
+const ICONA = {COMPRA:'▲', TIENI:'●', VENDI:'▼'};
+const badge = v => `<span class="badge ${v}">${ICONA[v]} ${v}</span>`;
+const riga = (a,b) => `<div class="riga"><span>${a}</span><b>${b}</b></div>`;
+const tile = (label, value, sub='', c='', href='') => {
+  const inner = `<small>${label}</small><b class="${c}">${value}</b>${sub ? `<span>${sub}</span>` : ''}`;
+  return href ? `<a class="tile" href="${href}">${inner}</a>` : `<div class="tile">${inner}</div>`;
+};
+const vai = t => '#/t/' + encodeURIComponent(t);
+const incassati = x => (x.dividendi_storici || []).reduce((s,d) => s + d.lordo, 0);
+const chiaveMese = (y, m) => y + '-' + String(m + 1).padStart(2, '0');
+const nomeMese = k => { const [y,m] = k.split('-'); return MESI[+m-1] + ' ' + y; };
+const eurCompatto = n => n >= 1000 ? num(n/1000, n >= 10000 ? 0 : 1) + 'k' : num(n, n < 10 && n % 1 ? 1 : 0);
+
+let D = null;
+let periodoDiv = '12';
+
+/* ---------- tooltip ---------- */
+const tipEl = document.getElementById('tip');
+function mostraTip(testo, x, y) {
+  tipEl.textContent = testo;
+  tipEl.style.display = 'block';
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(8, Math.min(x + 12, innerWidth - w - 8)) + 'px';
+  tipEl.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + 'px';
+}
+const nascondiTip = () => { tipEl.style.display = 'none'; };
+function suPuntatore(e) {
+  const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (el && el.dataset.tip) mostraTip(el.dataset.tip, e.clientX, e.clientY); else nascondiTip();
+}
+document.addEventListener('pointermove', suPuntatore);
+document.addEventListener('pointerdown', suPuntatore);
+document.addEventListener('pointerup', e => { if (e.pointerType === 'touch') setTimeout(nascondiTip, 1500); });
+addEventListener('scroll', nascondiTip, {passive:true});
+
+/* ---------- grafici ---------- */
+function barraSu(x, yTop, w, yBase, r) {
+  const h = yBase - yTop;
+  if (h <= 0) return '';
+  r = Math.min(r, h, w / 2);
+  if (!r) return `M${x},${yBase}V${yTop}H${x+w}V${yBase}Z`;
+  return `M${x},${yBase}V${yTop+r}Q${x},${yTop} ${x+r},${yTop}H${x+w-r}Q${x+w},${yTop} ${x+w},${yTop+r}V${yBase}Z`;
+}
+function passoBello(max) {
+  const grezzo = max / 3, p = Math.pow(10, Math.floor(Math.log10(grezzo || 1)));
+  const f = grezzo / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+
+/* istogramma dei dividendi per mese: incassati (marrone) e stimati (azzurro-petrolio) */
+function colonne(chiavi, inc, stim, linkDividendi) {
+  const W = 340, H = 156, ml = 30, mr = 14, mt = 8, mb = 22, base = H - mb;
+  const tot = k => ({
+    i: (inc[k] || []).reduce((s,e) => s + e.lordo, 0),
+    s: (stim[k] || []).reduce((s,e) => s + e.lordo, 0)
+  });
+  const max = Math.max(1, ...chiavi.map(k => { const t = tot(k); return t.i + t.s; }));
+  const passo = passoBello(max), top = Math.ceil(max / passo) * passo;
+  const sy = v => base - v * (base - mt) / top;
+  const slot = (W - ml - mr) / chiavi.length, w = Math.min(18, slot * 0.62);
+  let g = '', barre = '';
+  for (let v = 0; v <= top + 1e-9; v += passo) {
+    g += `<line x1="${ml}" x2="${W-mr}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? 'var(--axis)' : 'var(--grid)'}" stroke-width="1"/>`;
+    g += `<text class="gtxt" x="${ml-5}" y="${sy(v)+3}" text-anchor="end">${eurCompatto(v)}</text>`;
+  }
+  const passoEtichette = chiavi.length > 30 ? 6 : 3;
+  chiavi.forEach((k, i) => {
+    const t = tot(k), x = ml + i * slot + (slot - w) / 2;
+    const [y, m] = k.split('-').map(Number);
+    const yi = sy(t.i), ys = sy(t.i + t.s) ;
+    if (t.i > 0) barre += `<path d="${barraSu(x, yi, w, base, t.s > 0 ? 0 : 4)}" fill="var(--brown)"/>`;
+    if (t.s > 0) barre += `<path d="${barraSu(x, ys, w, t.i > 0 ? yi - 2 : base, 4)}" fill="var(--teal)"/>`;
+    const tip = nomeMese(k) + (t.i ? '\nIncassati: ' + eur(t.i) : '') + (t.s ? '\nStimati: ' + eur(t.s) : '') + (!t.i && !t.s ? '\nNessun dividendo' : '');
+    barre += `<rect class="hit" x="${ml + i*slot}" y="${mt}" width="${slot}" height="${base-mt}" data-tip="${esc(tip)}"/>`;
+    if (i % passoEtichette === 0) g += `<text class="gtxt" x="${ml + i*slot + slot/2}" y="${H-6}" text-anchor="middle">${MESI3[m-1]} ${String(y).slice(2)}</text>`;
+  });
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dividendi per mese">${g}${barre}</svg>`;
+  const legenda = `<div class="legenda"><span><i style="background:var(--brown)"></i>Incassati</span><span><i style="background:var(--teal)"></i>Stimati (come l'anno scorso)</span></div>`;
+  return linkDividendi ? `<a href="#/dividendi">${svg}</a>${legenda}` : svg + legenda;
+}
+
+function serieMesi(da, mesi) {
+  const out = []; let y = da.getFullYear(), m = da.getMonth();
+  for (let i = 0; i < mesi; i++) { out.push(chiaveMese(y, m)); m++; if (m > 11) { m = 0; y++; } }
+  return out;
+}
+function raggruppaPerMese(lista) {
+  const o = {};
+  lista.forEach(e => { const k = e.iso.slice(0,7); (o[k] = o[k] || []).push(e); });
+  return o;
+}
+
+/* grafico a linea del prezzo con medie mobili e mirino */
+function grafLinea(x) {
+  const s = x.storico, p = s.prezzi, n = p.length;
+  const tutti = p.concat((s.ma50 || []).filter(v => v != null), (s.ma200 || []).filter(v => v != null));
+  const min = Math.min(...tutti), max = Math.max(...tutti);
+  const W = 340, H = 170, ml = 40, mr = 8, mt = 8, mb = 20, base = H - mb;
+  const X = i => ml + i * (W - ml - mr) / (n - 1);
+  const passo = passoBello((max - min) || 1);
+  const y0 = Math.floor(min / passo) * passo, y1 = Math.ceil(max / passo) * passo;
+  const Y = v => base - (v - y0) * (base - mt) / ((y1 - y0) || 1);
+  let g = '';
+  for (let v = y0; v <= y1 + 1e-9; v += passo) {
+    g += `<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+    g += `<text class="gtxt" x="${ml-5}" y="${Y(v)+3}" text-anchor="end">${num(v, passo < 1 ? 1 : 0)}</text>`;
+  }
+  const percorso = arr => {
+    let d = '', aperto = false;
+    arr.forEach((v, i) => {
+      if (v == null) { aperto = false; return; }
+      d += (aperto ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); aperto = true;
+    });
+    return d;
+  };
+  const area = percorso(p) + `L${X(n-1)},${base}L${X(0)},${base}Z`;
+  const date = s.date, mesiVisti = {};
+  date.forEach((d, i) => { const k = d.slice(0,7); if (!(k in mesiVisti)) mesiVisti[k] = i; });
+  Object.entries(mesiVisti).forEach(([k, i], j, arr) => {
+    if (j % 2 === 0 && j > 0) g += `<text class="gtxt" x="${X(i)}" y="${H-5}" text-anchor="middle">${MESI3[+k.slice(5)-1]}</text>`;
+  });
+  const linee = `<path d="${area}" fill="var(--brown)" fill-opacity=".10"/>`
+    + (s.ma200 && s.ma200.some(v => v != null) ? `<path d="${percorso(s.ma200)}" fill="none" stroke="var(--terra)" stroke-width="2" stroke-linejoin="round"/>` : '')
+    + `<path d="${percorso(s.ma50)}" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="${percorso(p)}" fill="none" stroke="var(--brown)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<circle cx="${X(n-1)}" cy="${Y(p[n-1])}" r="5" fill="var(--brown)" stroke="var(--surf)" stroke-width="2"/>`;
+  const mirino = `<line id="mx" y1="${mt}" y2="${base}" stroke="var(--ink2)" stroke-width="1" style="display:none"/>`
+    + `<circle id="mp" r="5" fill="var(--brown)" stroke="var(--surf)" stroke-width="2" style="display:none"/>`;
+  const legenda = `<div class="legenda"><span><i style="background:var(--brown)"></i>Prezzo</span><span><i style="background:var(--teal)"></i>Media 50 giorni</span>${s.ma200 && s.ma200.some(v => v != null) ? '<span><i style="background:var(--terra)"></i>Media 200 giorni</span>' : ''}</div>`;
+  return `<svg id="lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento del prezzo">${g}${linee}${mirino}<rect id="lr" class="hit" x="${ml}" y="${mt}" width="${W-ml-mr}" height="${base-mt}" data-tip=""/></svg>${legenda}`;
+}
+function attivaLinea(x) {
+  const svg = document.getElementById('lc'); if (!svg) return;
+  const s = x.storico, n = s.prezzi.length, W = 340, ml = 40, mr = 8;
+  const tutti = s.prezzi.concat((s.ma50 || []).filter(v => v != null), (s.ma200 || []).filter(v => v != null));
+  const min = Math.min(...tutti), max = Math.max(...tutti);
+  const passo = passoBello((max - min) || 1);
+  const y0 = Math.floor(min / passo) * passo, y1 = Math.ceil(max / passo) * passo;
+  const H = 170, mt = 8, base = H - 20;
+  const Y = v => base - (v - y0) * (base - mt) / ((y1 - y0) || 1);
+  const rect = document.getElementById('lr'), mx = document.getElementById('mx'), mp = document.getElementById('mp');
+  const muovi = e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - ml) / (W - ml - mr) * (n - 1))));
+    const cx = ml + i * (W - ml - mr) / (n - 1);
+    mx.setAttribute('x1', cx); mx.setAttribute('x2', cx); mx.style.display = '';
+    mp.setAttribute('cx', cx); mp.setAttribute('cy', Y(s.prezzi[i])); mp.style.display = '';
+    const [yy, mm, dd] = s.date[i].split('-');
+    let t = `${dd}/${mm}/${yy}\nPrezzo: ${eur(s.prezzi[i])}`;
+    if (s.ma50[i] != null) t += `\nMedia 50 g: ${eur(s.ma50[i])}`;
+    if (s.ma200 && s.ma200[i] != null) t += `\nMedia 200 g: ${eur(s.ma200[i])}`;
+    rect.dataset.tip = t;
+  };
+  rect.addEventListener('pointermove', muovi);
+  rect.addEventListener('pointerdown', muovi);
+  rect.addEventListener('pointerleave', () => { mx.style.display = 'none'; mp.style.display = 'none'; });
+}
+
+/* ---------- pagina: dashboard ---------- */
+function home() {
+  const t = D.totale, dv = D.dividendi;
+  const ok = D.titoli.filter(x => !x.errore), ko = D.titoli.filter(x => x.errore);
+  const prossimo = dv.futuri[0];
+  const rendTot = (t.guadagno + dv.lordo_totale) / t.carico * 100;
+
+  // composizione: barre ordinate, un solo colore
+  const perValore = ok.slice().sort((a,b) => b.valore - a.valore);
+  const maxPeso = Math.max(...perValore.map(x => x.valore / t.valore * 100));
+  const compos = perValore.map(x => {
+    const peso = x.valore / t.valore * 100;
+    return `<a class="brow" href="${vai(x.ticker)}" data-tip="${esc(x.nome + '\n' + eur(x.valore) + ' · ' + num(peso,1) + '% del portafoglio')}">
+      <span class="bl">${esc(x.nome)}</span>
+      <span class="bt"><i style="left:0;width:${(peso / maxPeso * 100).toFixed(1)}%"></i></span>
+      <b class="bv">${num(peso,1)}%</b></a>`;
+  }).join('');
+
+  // rendimento: barre divergenti attorno allo zero
+  const perRend = ok.slice().sort((a,b) => b.guadagno_pct - a.guadagno_pct);
+  const vmin = Math.min(0, ...perRend.map(x => x.guadagno_pct)), vmax = Math.max(0, ...perRend.map(x => x.guadagno_pct));
+  const range = (vmax - vmin) || 1, zero = (-vmin / range) * 100;
+  const rend = perRend.map(x => {
+    const v = x.guadagno_pct, w = Math.abs(v) / range * 100;
+    const barra = v >= 0
+      ? `<i class="pos" style="left:${zero.toFixed(1)}%;width:${w.toFixed(1)}%"></i>`
+      : `<i class="neg" style="left:${(zero - w).toFixed(1)}%;width:${w.toFixed(1)}%"></i>`;
+    return `<a class="brow" href="${vai(x.ticker)}" data-tip="${esc(x.nome + '\n' + eur(x.guadagno) + ' (' + pct(v) + ')')}">
+      <span class="bl">${esc(x.nome)}</span>
+      <span class="bt"><span class="zero" style="left:${zero.toFixed(1)}%"></span>${barra}</span>
+      <b class="bv ${cls(v)}">${pct(v,0)}</b></a>`;
+  }).join('');
+
+  // dividendi: ultimi 12 mesi + prossimi 12
+  const oggi = new Date();
+  const chiavi = serieMesi(new Date(oggi.getFullYear(), oggi.getMonth() - 11, 1), 24);
+  const grafDiv = colonne(chiavi, raggruppaPerMese(dv.elenco), raggruppaPerMese(dv.futuri), true);
+
+  // segnali
+  const parti = [['COMPRA', t.n_compra], ['TIENI', t.n_tieni], ['VENDI', t.n_vendi]].filter(p => p[1] > 0);
+  const totS = parti.reduce((s,p) => s + p[1], 0) || 1;
+  const segm = `<div class="segm" role="img" aria-label="Segnali: ${t.n_compra} compra, ${t.n_tieni} tieni, ${t.n_vendi} vendi">`
+    + parti.map(p => `<div class="${p[0]}" style="flex:${p[1]}">${p[1] / totS >= .12 ? p[1] : ''}</div>`).join('') + '</div>';
+  const azioniDaFare = ok.filter(x => x.verdetto !== 'TIENI');
+  const chips = azioniDaFare.length
+    ? `<div class="chips">${azioniDaFare.map(x => `<a class="chip" href="${vai(x.ticker)}">${ICONA[x.verdetto]} ${esc(x.nome)}</a>`).join('')}</div>`
+    : `<p class="tenue" style="margin:10px 0 0">Nessun segnale di acquisto o di vendita: i titoli sono tutti da tenere.</p>`;
+
+  const tabella = `<table><tr><th>Titolo</th><th>Valore</th><th>Peso</th><th>Rend.</th><th>Div.</th></tr>`
+    + perValore.map(x => `<tr><td><a href="${vai(x.ticker)}"><b>${esc(x.nome)}</b></a></td><td>${eur(x.valore)}</td><td>${num(x.valore / t.valore * 100,1)}%</td><td class="${cls(x.guadagno_pct)}">${pct(x.guadagno_pct)}</td><td>${eur(incassati(x))}</td></tr>`).join('') + '</table>';
+
+  document.getElementById('app').innerHTML = `
+    <h1>Il mio portafoglio</h1>
+    <div class="card">
+      <small>Valore totale</small>
+      <div class="hero">${eur(t.valore)}</div>
+      <div class="${cls(t.guadagno)}"><b>${t.guadagno >= 0 ? '▲' : '▼'} ${eur(Math.abs(t.guadagno))} (${pct(t.guadagno_pct)})</b> <small>su ${eur(t.carico)} investiti</small></div>
+    </div>
+    <div class="tiles" style="margin-bottom:12px">
+      ${tile('Dividendi incassati', eur(dv.lordo_totale), 'lordi · circa ' + eur(dv.netto_stimato) + ' netti', '', '#/dividendi')}
+      ${tile('Dividendi nei prossimi 12 mesi', eur(dv.stimato_12m), 'stima, come l’anno scorso', '', '#/dividendi')}
+      ${tile('Rendimento con dividendi', pct(rendTot), 'sul capitale investito', cls(rendTot))}
+      ${tile('Prossimo stacco', prossimo ? prossimo.data.slice(0,5) : 'n/d', prossimo ? esc(prossimo.nome) + ' · ' + eur(prossimo.lordo) : '', '', '#/dividendi')}
+    </div>
+
+    <div class="card"><h2>Dividendi per mese</h2>${grafDiv}<small>Tocca il grafico per il calendario completo.</small></div>
+
+    <div class="card"><h2>Rendimento per titolo</h2>${rend}</div>
+
+    <div class="card"><h2>Peso nel portafoglio</h2>${compos}</div>
+
+    <div class="card"><h2>Segnali di oggi</h2>${segm}
+      <div class="legenda"><span><i style="background:var(--gain)"></i>Compra ${t.n_compra}</span><span><i style="background:var(--sand)"></i>Tieni ${t.n_tieni}</span><span><i style="background:var(--loss)"></i>Vendi ${t.n_vendi}</span></div>
+      ${chips}
+    </div>
+    ${ko.map(x => `<div class="card"><b>${esc(x.nome)}</b><div class="giu">Dati non disponibili: ${esc(x.errore)}</div></div>`).join('')}
+    <details><summary>Vista tabella</summary>${tabella}</details>
+    <p><small>Aggiornato: ${esc(D.aggiornato)}. Segnali tecnici a scopo informativo, non sono una consulenza finanziaria. Dividendi lordi, prima delle tasse.</small></p>`;
+}
+
+/* ---------- pagina: dividendi ---------- */
+function pagDividendi() {
+  const dv = D.dividendi;
+  const inc = raggruppaPerMese(dv.elenco), stim = raggruppaPerMese(dv.futuri);
+  const oggi = new Date();
+  let chiavi;
+  if (periodoDiv === '12') {
+    chiavi = serieMesi(new Date(oggi.getFullYear(), oggi.getMonth() - 11, 1), 24);
+  } else {
+    const primi = Object.keys(inc).sort()[0] || chiaveMese(oggi.getFullYear(), oggi.getMonth());
+    const [y, m] = primi.split('-').map(Number);
+    const da = new Date(y, m - 1, 1);
+    const mesi = (oggi.getFullYear() - y) * 12 + oggi.getMonth() - (m - 1) + 13;
+    chiavi = serieMesi(da, Math.max(mesi, 13));
+  }
+  const rigaDiv = (e, futuro) => `<a class="rdiv" href="${vai(e.ticker)}"><span class="dt">${e.data.slice(0,5)}</span>
+      <span><b>${esc(e.nome)}</b><small>${azioni(e.azioni)} × ${num(e.per_azione,4)} €</small></span>
+      <b>${eur(e.lordo)}</b></a>`;
+  const bloccoMese = (k, lista, futuro) => {
+    const tot = lista.reduce((s,e) => s + e.lordo, 0);
+    const ord = lista.slice().sort((a,b) => a.iso.localeCompare(b.iso));
+    return `<div class="mese"><b style="text-transform:capitalize">${nomeMese(k)}</b><b>${eur(tot)}</b></div>${ord.map(e => rigaDiv(e, futuro)).join('')}`;
+  };
+
+  const chiaviFut = Object.keys(stim).sort();
+  const prossimi = chiaviFut.length ? chiaviFut.map(k => bloccoMese(k, stim[k], true)).join('')
+    : '<p class="tenue">Nessun dividendo stimato.</p>';
+
+  const anni = {};
+  Object.keys(inc).sort().reverse().forEach(k => { const a = k.slice(0,4); (anni[a] = anni[a] || []).push(k); });
+  const storico = Object.keys(anni).sort().reverse().map((a, i) => {
+    const totAnno = dv.per_anno[a] || 0;
+    return `<details ${i === 0 ? 'open' : ''}><summary><b style="color:var(--ink)">${a}</b> · ${eur(totAnno)} lordi</summary>`
+      + anni[a].map(k => bloccoMese(k, inc[k], false)).join('') + '</details>';
+  }).join('') || '<p class="tenue">Nessun dividendo incassato finora.</p>';
+
+  const perTitolo = Object.entries(dv.per_titolo).sort((a,b) => b[1] - a[1]);
+  const maxT = Math.max(1, ...perTitolo.map(p => p[1]));
+  const barreTitolo = perTitolo.map(([n, v]) => {
+    const x = D.titoli.find(t => t.nome === n);
+    return `<a class="brow" href="${x ? vai(x.ticker) : '#/dividendi'}"><span class="bl">${esc(n)}</span><span class="bt"><i style="left:0;width:${(v / maxT * 100).toFixed(1)}%"></i></span><b class="bv">${eur(v)}</b></a>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+    <h1>Dividendi</h1>
+    <div class="tiles" style="margin-bottom:12px">
+      ${tile('Incassati dall’acquisto', eur(dv.lordo_totale), 'lordi')}
+      ${tile('Netto stimato', eur(dv.netto_stimato), 'al 26%, indicativo')}
+      ${tile('Prossimi 12 mesi', eur(dv.stimato_12m), 'stima lorda')}
+      ${tile('Prossimo stacco', dv.futuri[0] ? dv.futuri[0].data : 'n/d', dv.futuri[0] ? esc(dv.futuri[0].nome) : '')}
+    </div>
+    <div class="card">
+      <div class="seg"><button data-p="12" class="${periodoDiv === '12' ? 'on' : ''}">12 + 12 mesi</button><button data-p="tutto" class="${periodoDiv === 'tutto' ? 'on' : ''}">Tutto lo storico</button></div>
+      ${colonne(chiavi, inc, stim, false)}
+    </div>
+    <div class="card"><h2>Prossimi incassi (stima)</h2>
+      <small>Stima basata sugli stacchi dell’ultimo anno e sulle azioni che avrai a quella data. Le date sono quelle di stacco: l’accredito sul conto arriva di solito dopo qualche giorno.</small>${prossimi}</div>
+    <div class="card"><h2>Già incassati</h2>${storico}</div>
+    <div class="card"><h2>Per titolo</h2>${barreTitolo}</div>
+    <p><small>Importi lordi, prima delle tasse. Per i titoli in dollari il cambio è quello di oggi.</small></p>`;
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { periodoDiv = b.dataset.p; pagDividendi(); });
+}
+
+/* ---------- pagina: dettaglio titolo ---------- */
+function dettaglio(ticker) {
+  const x = D.titoli.find(t => t.ticker === ticker && !t.errore);
+  if (!x) { location.hash = '#/'; return; }
+  const inc = incassati(x), f = x.fondamentali || {};
+  const peso = x.valore / D.totale.valore * 100;
+  const medio = x.quantita ? x.carico / x.quantita : null;
+  const totPct = (x.guadagno + inc) / x.carico * 100;
+  const giorni = x.primo_acquisto ? Math.round((Date.now() - new Date(x.primo_acquisto)) / 864e5) : null;
+  const ann = giorni && giorni >= 180 ? (Math.pow(1 + totPct / 100, 365 / giorni) - 1) * 100 : null;
+  const yoc = x.carico ? x.dividendo_annuo / x.carico * 100 : null;
+  const rsiPos = Math.max(0, Math.min(100, x.rsi));
+  const rsiTesto = x.rsi < 30 ? 'ipervenduto' : x.rsi > 70 ? 'ipercomprato' : 'zona neutra';
+  const rispetto = a => a ? `${x.prezzo >= a ? 'sopra' : 'sotto'} (${pct((x.prezzo / a - 1) * 100)})` : 'non calcolabile';
+  const p = x.perf || {};
+  const tp = (l, v) => tile(l, pct(v), '', cls(v));
+
+  const ops = x.movimenti.map(m => riga(m.data, m.in_attesa
+    ? 'In arrivo +' + azioni(m.quantita)
+    : (m.quantita > 0 ? 'Acquisto +' : 'Vendita −') + azioni(Math.abs(m.quantita)))).join('');
+  const bloccate = (x.vincoli && x.vincoli.length)
+    ? riga('Azioni bloccate (PEE)', x.vincoli.map(v => v.quantita + ' fino al ' + v.fino_al).join('<br>')) : '';
+  const futuri = (x.dividendi_futuri || []).map(d => `<div class="rdiv" style="grid-template-columns:70px 1fr auto"><span class="dt">${d.data}</span><span>${azioni(d.azioni)} × ${num(d.per_azione,4)} €</span><b>${eur(d.lordo)}</b></div>`).join('');
+  const passati = (x.dividendi_storici || []).slice().sort((a,b) => b.iso.localeCompare(a.iso))
+    .map(d => `<div class="rdiv" style="grid-template-columns:70px 1fr auto"><span class="dt">${d.data}</span><span>${azioni(d.azioni)} × ${num(d.per_azione,4)} €</span><b>${eur(d.lordo)}</b></div>`).join('');
+
+  document.getElementById('app').innerHTML = `
+    <a class="indietro" href="#/">← Dashboard</a>
+    <div class="card">
+      <div class="testa"><div><div class="nome">${esc(x.nome)}</div><small>${esc(x.ticker)}${f.settore ? ' · ' + esc(f.settore) : ''}</small></div>${badge(x.verdetto)}</div>
+      <div class="hero" style="font-size:36px;margin-top:8px">${eur(x.prezzo)}</div>
+      <span class="${cls(x.variazione)}"><b>${x.variazione >= 0 ? '▲' : '▼'} ${pct(x.variazione, 2)}</b></span> <small>ultima seduta</small>
+      <hr>${grafLinea(x)}
+    </div>
+
+    <h3>La tua posizione</h3>
+    <div class="tiles">
+      ${tile('Azioni', x.quantita, 'peso ' + num(peso,1) + '% del portafoglio')}
+      ${tile('Valore attuale', eur(x.valore))}
+      ${tile('Prezzo medio di carico', eur(medio), 'commissioni incluse')}
+      ${tile('Investito', eur(x.carico))}
+      ${tile('Guadagno', (x.guadagno >= 0 ? '+' : '−') + eur(Math.abs(x.guadagno)), pct(x.guadagno_pct), cls(x.guadagno))}
+      ${tile('Con i dividendi', pct(totPct), 'incassati ' + eur(inc), cls(totPct))}
+      ${tile('Giorni di possesso', giorni != null ? giorni : 'n/d', ann != null ? 'annualizzato ' + pct(ann) : 'annualizzato dopo 6 mesi')}
+      ${tile('Dividendo sul carico', yoc != null ? num(yoc) + '%' : 'n/d', 'stima 12 mesi / investito')}
+    </div>
+
+    <h3>Come è andato il prezzo</h3>
+    <div class="tiles tre">
+      ${tp('1 mese', p['1m'])}${tp('3 mesi', p['3m'])}${tp('6 mesi', p['6m'])}
+      ${tp('1 anno', p['1a'])}${tp('Da inizio anno', p.ytd)}
+    </div>
+
+    <h3>Segnale tecnico</h3>
+    <div class="card">
+      ${riga('RSI a 14 giorni', num(x.rsi,0) + ' · ' + rsiTesto)}
+      <div class="gauge"><i style="left:${rsiPos}%"></i></div>
+      <div class="scala"><small>0 ipervenduto</small><small>ipercomprato 100</small></div>
+      <hr>
+      ${riga('Media 50 giorni', eur(x.ma50) + '<br><small>' + rispetto(x.ma50) + '</small>')}
+      ${riga('Media 200 giorni', x.ma200 ? eur(x.ma200) + '<br><small>' + rispetto(x.ma200) + '</small>' : 'non calcolabile')}
+      <hr>
+      <h2>Perché è ${x.verdetto}</h2>
+      ${x.motivi.map(m => `<div class="motivo">• ${esc(m)}</div>`).join('')}
+      <small>Punteggio ${x.punti > 0 ? '+' : ''}${x.punti}: da +2 in su compra, da −2 in giù vendi, altrimenti tieni.</small>
+    </div>
+
+    <h3>Dividendi</h3>
+    <div class="tiles">
+      ${tile('Incassati', eur(inc), 'lordi dall’acquisto')}
+      ${tile('Prossimi 12 mesi', eur(x.dividendo_annuo), 'stima lorda')}
+      ${tile('Rendimento sul prezzo', num(x.rend_div) + '%', 'ultimi 12 mesi')}
+      ${tile('Ultimo stacco', x.ultimo_stacco || 'n/d', x.ultimo_importo ? num(x.ultimo_importo,4) + ' € per azione' : '')}
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h2>Prossimi stacchi (stima)</h2>${futuri || '<small>Nessun dividendo atteso.</small>'}
+      <details><summary>Stacchi già incassati</summary>${passati || '<div class="el">Nessuno finora.</div>'}</details>
+    </div>
+
+    <h3>Rischio</h3>
+    <div class="tiles">
+      ${tile('Volatilità annua', f.volatilita != null ? num(f.volatilita,0) + '%' : (x.volatilita != null ? num(x.volatilita,0) + '%' : 'n/d'), 'oscillazione tipica dei prezzi')}
+      ${tile('Perdita massima 1 anno', pct(x.drawdown, 0), 'dal massimo al minimo successivo', 'giu')}
+      ${tile('Dal massimo 52 sett.', pct(x.dist_max), 'massimo ' + eur(x.max52), cls(x.dist_max))}
+      ${tile('Dal minimo 52 sett.', pct(x.dist_min), 'minimo ' + eur(x.min52), cls(x.dist_min))}
+    </div>
+
+    <h3>Fondamentali</h3>
+    <div class="card">
+      ${riga('P/E (utili passati)', f.pe != null ? num(f.pe,1) : 'n/d')}
+      ${riga('P/E atteso', f.pe_atteso != null ? num(f.pe_atteso,1) : 'n/d')}
+      ${riga('Utili distribuiti (payout)', f.payout != null ? f.payout + '%' : 'n/d')}
+      ${riga('Capitalizzazione', f.cap_mld != null ? num(f.cap_mld,1) + ' mld €' : 'n/d')}
+      ${riga('Target medio analisti', f.target != null ? eur(f.target) + '<br><small>' + pct(f.upside) + ' dal prezzo</small>' : 'n/d')}
+    </div>
+
+    <h3>Operazioni</h3>
+    <div class="card">${ops}${bloccate}</div>
+    <p><small>Aggiornato: ${esc(D.aggiornato)}. Segnali tecnici a scopo informativo, non sono una consulenza finanziaria.</small></p>`;
+  attivaLinea(x);
+}
+
+/* ---------- pagina: watchlist ---------- */
+function pagWatchlist() {
+  const lista = D.watchlist || [];
+  const schede = lista.map(x => {
+    if (x.errore) return `<div class="card"><b>${esc(x.nome)}</b> <small>${esc(x.ticker)}</small><div class="giu">Dati non disponibili: ${esc(x.errore)}</div></div>`;
+    const f = x.fondamentali || {}, p = x.perf || {};
+    return `<details class="card wc"><summary>
+        <div class="testa"><div><div class="nome" style="font-size:17px">${esc(x.nome)}</div><small>${esc(x.ticker)}</small></div>${badge(x.verdetto)}</div>
+        <div class="griglia">
+          <div><small>Prezzo</small><b>${eur(x.prezzo)}</b><span class="${cls(x.variazione)}">${pct(x.variazione)} oggi</span></div>
+          <div><small>1 anno</small><b class="${cls(p['1a'])}">${pct(p['1a'],0)}</b><span class="tenue">da inizio anno ${pct(p.ytd,0)}</span></div>
+          <div><small>Dividendo</small><b>${num(x.rend_div,1)}%</b><span class="tenue">annuo</span></div>
+        </div></summary>
+      <div class="corpo">
+        <p class="tenue" style="margin:0 0 8px">${esc(x.nota)}</p>
+        ${riga('RSI a 14 giorni', num(x.rsi,0))}
+        ${riga('Media 50 / 200 giorni', eur(x.ma50) + ' / ' + (x.ma200 ? eur(x.ma200) : 'n/d'))}
+        ${riga('Dal massimo 52 sett.', pct(x.dist_max))}
+        ${riga('Volatilità annua', x.volatilita != null ? num(x.volatilita,0) + '%' : 'n/d')}
+        ${riga('P/E', f.pe != null ? num(f.pe,1) : 'n/d')}
+        ${riga('Ultimo stacco', x.ultimo_stacco ? x.ultimo_stacco + (x.ultimo_importo ? ' · ' + num(x.ultimo_importo,4) + ' €' : '') : 'n/d')}
+        <hr>${x.motivi.map(m => `<div class="motivo">• ${esc(m)}</div>`).join('')}
+      </div></details>`;
+  }).join('');
+  document.getElementById('app').innerHTML = `
+    <h1>Watchlist</h1>
+    <p class="tenue" style="margin-top:-6px">Titoli da tenere d’occhio, scelti per completare il portafoglio. Toccane uno per i dettagli. Non sono consigli d’acquisto.</p>
+    ${schede || '<div class="card">Nessun titolo in watchlist.</div>'}
+    <p><small>Aggiornato: ${esc(D.aggiornato)}. Per cambiare la lista modifica WATCHLIST in aggiorna.py.</small></p>`;
+}
+
+/* ---------- navigazione ---------- */
+function mostra() {
+  if (!D) return;
+  const h = location.hash || '#/';
+  let sezione = 'home';
+  if (h.indexOf('#/t/') === 0) dettaglio(decodeURIComponent(h.slice(4)));
+  else if (h === '#/dividendi') { sezione = 'div'; pagDividendi(); }
+  else if (h === '#/watchlist') { sezione = 'watch'; pagWatchlist(); }
+  else home();
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.n === sezione));
+  nascondiTip();
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', mostra);
+fetch('dati.json?t=' + Date.now()).then(r => r.json()).then(d => { D = d; mostra(); })
+  .catch(() => { document.getElementById('app').textContent = 'Dati non disponibili. Riprova tra poco.'; });
+</script>
+</body>
+</html>
