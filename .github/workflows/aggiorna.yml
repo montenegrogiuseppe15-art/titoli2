@@ -6,6 +6,10 @@ on:
     # (in Italia 01:15, 07:15, 13:15 e 19:15 d'inverno, un'ora dopo d'estate)
     - cron: '15 */6 * * *'
   workflow_dispatch:
+  # si riavvia anche quando salvi una modifica dalla pagina "Gestisci"
+  push:
+    paths:
+      - 'portafoglio.json'
 
 permissions:
   contents: write
