@@ -1,0 +1,194 @@
+{
+ "obiettivo_mensile": 25,
+ "portafoglio": [
+  {
+   "nome": "Mondadori",
+   "ticker": "MN.MI",
+   "carico": 92.4,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2026-08-13",
+     "quantita": 40
+    }
+   ]
+  },
+  {
+   "nome": "Bending Spoons",
+   "ticker": "BSP",
+   "carico": 345.72,
+   "valuta": "USD",
+   "movimenti": [
+    {
+     "data": "2026-07-05",
+     "quantita": 10
+    }
+   ]
+  },
+  {
+   "nome": "Realty Income",
+   "ticker": "O",
+   "carico": 116.13,
+   "valuta": "USD",
+   "movimenti": [
+    {
+     "data": "2025-05-20",
+     "quantita": 2
+    }
+   ]
+  },
+  {
+   "nome": "Maire",
+   "ticker": "MAIRE.MI",
+   "carico": 55.5,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2025-05-21",
+     "quantita": 10
+    },
+    {
+     "data": "2026-04-29",
+     "quantita": -5
+    }
+   ]
+  },
+  {
+   "nome": "Terna",
+   "ticker": "TRN.MI",
+   "carico": 48.22,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2025-08-01",
+     "quantita": 5
+    }
+   ]
+  },
+  {
+   "nome": "Moncler",
+   "ticker": "MONC.MI",
+   "carico": 52.87,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2025-08-01",
+     "quantita": 1
+    }
+   ]
+  },
+  {
+   "nome": "Intesa Sanpaolo",
+   "ticker": "ISP.MI",
+   "carico": 127.8,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2026-03-18",
+     "quantita": 5
+    },
+    {
+     "data": "2026-12-03",
+     "quantita": 15
+    }
+   ]
+  },
+  {
+   "nome": "Stellantis",
+   "ticker": "STLAM.MI",
+   "carico": 44.06,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2026-02-10",
+     "quantita": 5
+    }
+   ]
+  },
+  {
+   "nome": "EssilorLuxottica",
+   "ticker": "EL.PA",
+   "carico": 2538.24,
+   "valuta": "EUR",
+   "movimenti": [
+    {
+     "data": "2023-12-05",
+     "quantita": 8
+    },
+    {
+     "data": "2025-04-16",
+     "quantita": 8
+    },
+    {
+     "data": "2026-12-14",
+     "quantita": 8,
+     "costo": 750.4
+    }
+   ],
+   "vincoli": [
+    {
+     "quantita": 8,
+     "fino_al": "2028-04-17"
+    },
+    {
+     "quantita": 8,
+     "fino_al": "2026-12-05"
+    },
+    {
+     "quantita": 8,
+     "fino_al": "2029-12-14"
+    }
+   ]
+  }
+ ],
+ "watchlist": [
+  {
+   "nome": "Enel",
+   "ticker": "ENEL.MI",
+   "valuta": "EUR",
+   "nota": "Utility con profilo difensivo e dividendo ricorrente: nel portafoglio hai solo Terna."
+  },
+  {
+   "nome": "Eni",
+   "ticker": "ENI.MI",
+   "valuta": "EUR",
+   "nota": "Energia, settore che non hai. Dividendo alto ma legato al prezzo del petrolio."
+  },
+  {
+   "nome": "Poste Italiane",
+   "ticker": "PST.MI",
+   "valuta": "EUR",
+   "nota": "Servizi postali, finanziari e assicurativi: un modello diverso da quello di Intesa."
+  },
+  {
+   "nome": "Snam",
+   "ticker": "SRG.MI",
+   "valuta": "EUR",
+   "nota": "Infrastrutture del gas, profilo simile a Terna: il dividendo è il motivo principale."
+  },
+  {
+   "nome": "Generali",
+   "ticker": "G.MI",
+   "valuta": "EUR",
+   "nota": "Assicurazioni, un settore che non hai, con dividendo ricorrente."
+  },
+  {
+   "nome": "UniCredit",
+   "ticker": "UCG.MI",
+   "valuta": "EUR",
+   "nota": "Banca come Intesa: utile per confrontare i due grandi titoli del settore."
+  },
+  {
+   "nome": "Ferrari",
+   "ticker": "RACE.MI",
+   "valuta": "EUR",
+   "nota": "Lusso e crescita, come Moncler ed EssilorLuxottica; dividendo basso."
+  },
+  {
+   "nome": "iShares MSCI World (ETF)",
+   "ticker": "SWDA.MI",
+   "valuta": "EUR",
+   "nota": "ETF azionario globale: serve da metro di confronto per il tuo portafoglio."
+  }
+ ]
+}
